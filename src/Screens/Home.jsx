@@ -1,4 +1,16 @@
-// import React, { useMemo, useCallback, useState, useEffect, useRef } from 'react';
+
+
+
+
+
+
+// import React, {
+//   useMemo,
+//   useCallback,
+//   useState,
+//   useEffect,
+//   useRef,
+// } from 'react';
 // import {
 //   View,
 //   Text,
@@ -10,11 +22,13 @@
 //   ScrollView,
 //   Platform,
 //   Dimensions,
+//   Alert,
 // } from 'react-native';
 // import { SafeAreaView } from 'react-native-safe-area-context';
 // import Icon from 'react-native-vector-icons/Ionicons';
 // import LinearGradient from 'react-native-linear-gradient';
 // import { useCart } from '../Context/CartContext';
+// import { font } from '../Assets/fonts';
 
 // import UnitedFoodLogo from '../Assets/Images/unitedFoodLogo1.svg';
 // import image1 from '../Assets/Images/image1.png';
@@ -30,9 +44,63 @@
 // import Delete from '../Assets/Images/Delete.svg';
 // import Minusicon from '../Assets/Images/minusicon.svg';
 // import Searchicon from '../Assets/Images/searchicon.svg';
+// import {GetAllCategories} from '../api/Product-categories.js'
+// import {GetNewArrivalProducts } from '../api/GetNewArrival_Products.js'
 
+// import { IMAGES_URL } from '../constant/constant';
 // const Home = ({ navigation }) => {
-//   const { addToCart, incrementItem, decrementItem, removeItem, getItemQuantity } = useCart();
+//   const [fetchedCategories, setFetchedCategories] = useState([]);
+//   const [loadingCategories, setLoadingCategories] = useState(false);
+//   const handleViewAll = async () => {
+//     try {
+//       console.log('🚀 Fetching categories...');
+//       const response = await GetAllCategories();
+//       console.log('✅ Categories fetched:', response?.data);
+  
+//       // Navigate to Categories screen with data
+//       navigation.navigate('Categories', { 
+//         categories: response?.data || [] 
+//       });
+//     } catch (error) {
+//       console.error('❌ Error fetching categories:', error);
+//       Alert.alert('Error', 'Failed to fetch categories. Please try again later.');
+//     }
+//   };
+
+
+// ///////////////////
+// const handleViewAllNewArrivals = async () => {
+//   try {
+//     console.log('🚀 Fetching new arrival products...');
+//     const response = await GetNewArrivalProducts();
+//     console.log('✅ New Arrival Products fetched:', response?.data);
+
+//     // Navigate to Browse screen (or any screen you want)
+//     navigation.navigate('Browse', {
+//       newArrivals: response?.data || [],
+//     });
+//   } catch (error) {
+//     console.error('❌ Error fetching new arrivals:', error);
+//     Alert.alert('Error', 'Failed to fetch new arrival products. Please try again later.');
+//   }
+// };
+// ///////////////////////////////////
+
+
+
+
+
+
+
+
+  
+//   const {
+//     addToCart,
+//     incrementItem,
+//     decrementItem,
+//     removeItem,
+//     getItemQuantity,
+//   } = useCart();
 
 //   // Orientation and dimensions state
 //   const [dimensions, setDimensions] = useState(Dimensions.get('window'));
@@ -42,26 +110,45 @@
 //   const { width: screenWidth, height: screenHeight } = dimensions;
 //   const isLandscape = screenWidth > screenHeight;
 
+//   // Detect if device is tablet (width >= 768)
+//   const isTablet = screenWidth >= 768;
+
 //   // Listen for orientation changes
 //   useEffect(() => {
-//     const subscription = Dimensions.addEventListener('change', ({ window }) => {
-//       setDimensions(window);
-//     });
-//     return () => subscription?.remove();
+//     fetchCategories();
 //   }, []);
+  
+//   const fetchCategories = async () => {
+//     try {
+//       setLoadingCategories(true);
+//       const response = await GetAllCategories();
+      
+//       if (response?.data && Array.isArray(response.data)) {
+//         setFetchedCategories(response.data);
+//       }
+//     } catch (error) {
+//       console.error('❌ Error fetching categories:', error);
+//       Alert.alert('Error', 'Failed to load categories. Please try again.');
+//     } finally {
+//       setLoadingCategories(false);
+//     }
+//   };
 
 //   // Banner images array
-//   const bannerImages = useMemo(() => [
-//     { id: '1', image: image1 },
-//     { id: '2', image: image1 },
-//     { id: '3', image: image1 },
-//     { id: '4', image: image1 },
-//   ], []);
+//   const bannerImages = useMemo(
+//     () => [
+//       { id: '1', image: image1 },
+//       { id: '2', image: image1 },
+//       { id: '3', image: image1 },
+//       { id: '4', image: image1 },
+//     ],
+//     [],
+//   );
 
 //   // Auto-slide effect
 //   useEffect(() => {
 //     const interval = setInterval(() => {
-//       setCurrentSlide((prevSlide) => {
+//       setCurrentSlide(prevSlide => {
 //         const nextSlide = (prevSlide + 1) % bannerImages.length;
 //         sliderRef.current?.scrollToIndex({
 //           index: nextSlide,
@@ -75,344 +162,493 @@
 //   }, [bannerImages.length]);
 
 //   // Handle manual slide change
-//   const onSlideChange = useCallback((event) => {
-//     const slideIndex = Math.round(event.nativeEvent.contentOffset.x / (screenWidth - 32));
-//     setCurrentSlide(slideIndex);
-//   }, [screenWidth]);
+//   const onSlideChange = useCallback(
+//     event => {
+//       const contentWidth = isTablet ? screenWidth - 64 : screenWidth - 32;
+//       const slideIndex = Math.round(
+//         event.nativeEvent.contentOffset.x / contentWidth,
+//       );
+//       setCurrentSlide(slideIndex);
+//     },
+//     [screenWidth, isTablet],
+//   );
 
 //   // Render banner item
-//   const renderBannerItem = useCallback(({ item }) => (
-//     <View style={[styles.bannerSlide, { width: screenWidth - 32 }]}>
-//       <Image
-//         source={item.image}
-//         style={styles.bannerImage}
-//         resizeMode="contain"
-//       />
-//     </View>
-//   ), [screenWidth]);
+//   const renderBannerItem = useCallback(
+//     ({ item }) => (
+//       <View
+//         style={[
+//           isTablet ? tabletStyles.bannerSlide : styles.bannerSlide,
+//           { width: isTablet ? screenWidth - 64 : screenWidth - 32 },
+//         ]}
+//       >
+//         <Image
+//           source={item.image}
+//           style={isTablet ? tabletStyles.bannerImage : styles.bannerImage}
+//           resizeMode="contain"
+//         />
+//       </View>
+//     ),
+//     [screenWidth, isTablet],
+//   );
 
 //   // Memoize static data to prevent unnecessary re-renders
-//   const newArrivalProducts = useMemo(() => [
-//     {
-//       id: '1',
-//       name: 'Colour Bright Red',
-//       category: 'Cooking Ingredients',
-//       subcategory: 'Balish',
-//       packSize: '400g',
-//       price: '£20.20',
-//       image: bottle
-//     },
-//     {
-//       id: '2',
-//       name: 'Bay Leaves',
-//       category: 'Spice Bazaar',
-//       subcategory: 'Balish',
-//       packSize: '1kg',
-//       price: '£9.49',
-//       image: Bag,
-//     },
-//     {
-//       id: '3',
-//       name: 'Organic Honey',
-//       category: 'Natural Foods',
-//       subcategory: 'Sweeteners',
-//       packSize: '500g',
-//       price: '£15.99',
-//       image: bottle
-//     },
-//     {
-//       id: '4',
-//       name: 'Garam Masala',
-//       category: 'Spice Bazaar',
-//       subcategory: 'Spices',
-//       packSize: '100g',
-//       price: '£8.49',
-//       image: Bag,
-//     },
-//   ], []);
 
-//   const categories = useMemo(() => [
-//     { id: '1', title: 'BROWSE & CATEGORIES', img: browse1, screen: 'Browse' },
-//     { id: '2', title: 'OFFER & PROMOTION', img: Offer, screen: 'Offers' },
-//     { id: '3', title: 'STOCK CHECKLIST', img: Stock, screen: 'Stock' },
-//     { id: '4', title: 'RECENT\nORDERS', img: RecentOffer, screen: 'Recent' },
-//   ], []);
+//   const newArrivalProducts = useMemo(
+//     () => [
+//       {
+//         id: '1',
+//         name: 'Colour Bright Red',
+//         category: 'Cooking Ingredients',
+//         subcategory: 'Balish',
+//         packSize: '400g',
+//         price: '£20.20',
+//         image: bottle,
+//       },
+//       {
+//         id: '2',
+//         name: 'Bay Leaves',
+//         category: 'Spice Bazaar',
+//         subcategory: 'Balish',
+//         packSize: '1kg',
+//         price: '£9.49',
+//         image: Bag,
+//       },
+      
+//       {
+//         id: '3',
+//         name: 'Organic Honey',
+//         category: 'Natural Foods',
+//         subcategory: 'Sweeteners',
+//         packSize: '500g',
+//         price: '£15.99',
+//         image: bottle,
+//       },
+//       {
+//         id: '4',
+//         name: 'Garam Masala',
+//         category: 'Spice Bazaar',
+//         subcategory: 'Spices',
+//         packSize: '100g',
+//         price: '£8.49',
+//         image: Bag,
+//       },
 
-//   const productCategories = useMemo(() => [
-//     {
-//       id: '1',
-//       name: 'Appetizers & Sides',
-//       products: 62,
-//       image: 'https://images.unsplash.com/photo-1541014741259-de529411b96a?w=300&h=300&fit=crop',
-//     },
-//     {
-//       id: '2',
-//       name: 'Beverages',
-//       products: 30,
-//       image: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=300&h=300&fit=crop',
-//     },
-//     {
-//       id: '3',
-//       name: 'Dairy & Eggs',
-//       products: 14,
-//       image: 'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=300&h=300&fit=crop',
-//     },
-//     {
-//       id: '4',
-//       name: 'Desserts',
-//       products: 21,
-//       image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=300&h=300&fit=crop',
-//     },
-//   ], []);
 
-//   // Updated liveOffers to use the same images from newArrivalProducts with more items
-//   const liveOffers = useMemo(() => [
-//     {
-//       id: '3',
-//       name: 'Colour Bright Red',
-//       category: 'Cooking Ingredients',
-//       subcategory: 'Balish',
-//       packSize: '400g',
-//       originalPrice: '£22.99',
-//       currentPrice: '£20.20',
-//       price: '£20.20',
-//       offerText: 'Offer Ends in 1 Day',
-//       image: bottle, // Using same image as New Arrival
-//     },
-//     {
-//       id: '4',
-//       name: 'Bay Leaves',
-//       category: 'Spice Bazaar',
-//       subcategory: 'Balish',
-//       packSize: '1kg',
-//       originalPrice: '£10.99',
-//       currentPrice: '£9.49',
-//       price: '£9.49',
-//       offerText: 'Offer Ends in 1 Day',
-//       image: Bag, // Using same image as New Arrival
-//     },
-//     {
-//       id: '5',
-//       name: 'Organic Honey',
-//       category: 'Natural Foods',
-//       subcategory: 'Sweeteners',
-//       packSize: '500g',
-//       originalPrice: '£18.99',
-//       currentPrice: '£15.99',
-//       price: '£15.99',
-//       offerText: 'Offer Ends in 2 Days',
-//       image: bottle, // Repeating bottle image
-//     },
-//     {
-//       id: '6',
-//       name: 'Garam Masala',
-//       category: 'Spice Bazaar',
-//       subcategory: 'Spices',
-//       packSize: '100g',
-//       originalPrice: '£10.49',
-//       currentPrice: '£8.49',
-//       price: '£8.49',
-//       offerText: 'Offer Ends in 3 Days',
-//       image: Bag, // Repeating Bag image
-//     },
-//     {
-//       id: '7',
-//       name: 'Premium Olive Oil',
-//       category: 'Cooking Ingredients',
-//       subcategory: 'Oils',
-//       packSize: '750ml',
-//       originalPrice: '£25.99',
-//       currentPrice: '£22.99',
-//       price: '£22.99',
-//       offerText: 'Offer Ends in 1 Day',
-//       image: bottle, // Repeating bottle image
-//     },
-//     {
-//       id: '8',
-//       name: 'Black Pepper',
-//       category: 'Spice Bazaar',
-//       subcategory: 'Spices',
-//       packSize: '200g',
-//       originalPrice: '£12.99',
-//       currentPrice: '£10.99',
-//       price: '£10.99',
-//       offerText: 'Offer Ends in 2 Days',
-//       image: Bag, // Repeating Bag image
-//     },
-//   ], []);
+//       {
+//         id: '5',
+//         name: 'Colour Bright Red',
+//         category: 'Cooking Ingredients',
+//         subcategory: 'Balish',
+//         packSize: '400g',
+//         price: '£20.20',
+//         image: bottle,
+//       },
+//       {
+//         id: '6',
+//         name: 'Bay Leaves',
+//         category: 'Spice Bazaar',
+//         subcategory: 'Balish',
+//         packSize: '1kg',
+//         price: '£9.49',
+//         image: Bag,
+//       },
+//     ],
+//     [],
+//   );
+
+//   const categories = useMemo(
+//     () => [
+//       { id: '1', title: 'BROWSE & CATEGORIES', img: browse1, screen: 'Browse' },
+//       { id: '2', title: 'OFFER & PROMOTION', img: Offer, screen: 'Offers' },
+//       { id: '3', title: 'STOCK CHECKLIST', img: Stock, screen: 'Stock' },
+//       { id: '4', title: 'RECENT\nORDERS', img: RecentOffer, screen: 'Recent' },
+//     ],
+//     [],
+//   );
+
+
+
+//   const productCategories = useMemo(() => {
+//     if (!fetchedCategories || fetchedCategories.length === 0) {
+//       return [];
+//     }
+  
+//     // Get first 4 categories from API
+//     return fetchedCategories
+//       .slice(0, 4)
+//       .map((category, index) => ({
+//         id: (category.categoryId || category.id || `category-${index}`)?.toString(),
+//         name: category.categoryName || category.name || 'Unknown',
+//         products: category.productCount || 0,
+//         image: category.imageName 
+//           ? `${IMAGES_URL}/products/${category.imageName}` 
+//           : 'https://via.placeholder.com/300',
+//       }));
+//   }, [fetchedCategories]);
+
+//   const liveOffers = useMemo(
+//     () => [
+//       {
+//         id: '3',
+//         name: 'Colour Bright Redj',
+//         category: 'Cooking Ingredients',
+//         subcategory: 'Balish',
+//         packSize: '400g',
+//         originalPrice: '£22.99',
+//         currentPrice: '£20.20',
+//         price: '£20.20',
+//         offerText: 'Offer Ends in 1 Day',
+//         image: bottle,
+//       },
+//       {
+//         id: '4',
+//         name: 'Bay Leaves',
+//         category: 'Spice Bazaar',
+//         subcategory: 'Balish',
+//         packSize: '1kg',
+//         originalPrice: '£10.99',
+//         currentPrice: '£9.49',
+//         price: '£9.49',
+//         offerText: 'Offer Ends in 1 Day',
+//         image: Bag,
+//       },
+//       {
+//         id: '5',
+//         name: 'Organic Honey',
+//         category: 'Natural Foods',
+//         subcategory: 'Sweeteners',
+//         packSize: '500g',
+//         originalPrice: '£18.99',
+//         currentPrice: '£15.99',
+//         price: '£15.99',
+//         offerText: 'Offer Ends in 2 Days',
+//         image: bottle,
+//       },
+//       {
+//         id: '6',
+//         name: 'Garam Masala',
+//         category: 'Spice Bazaar',
+//         subcategory: 'Spices',
+//         packSize: '100g',
+//         originalPrice: '£10.49',
+//         currentPrice: '£8.49',
+//         price: '£8.49',
+//         offerText: 'Offer Ends in 3 Days',
+//         image: Bag,
+//       },
+//       {
+//         id: '7',
+//         name: 'Premium Olive Oil',
+//         category: 'Cooking Ingredients',
+//         subcategory: 'Oils',
+//         packSize: '750ml',
+//         originalPrice: '£25.99',
+//         currentPrice: '£22.99',
+//         price: '£22.99',
+//         offerText: 'Offer Ends in 1 Day',
+//         image: bottle,
+//       },
+//       {
+//         id: '8',
+//         name: 'Black Pepper',
+//         category: 'Spice Bazaar',
+//         subcategory: 'Spices',
+//         packSize: '200g',
+//         originalPrice: '£12.99',
+//         currentPrice: '£10.99',
+//         price: '£10.99',
+//         offerText: 'Offer Ends in 2 Days',
+//         image: Bag,
+//       },
+//     ],
+//     [],
+//   );
 
 //   // Memoize callback functions to prevent unnecessary re-renders
-//   const handleAddToCart = useCallback((product) => {
-//     addToCart(product);
-//   }, [addToCart]);
+//   const handleAddToCart = useCallback(
+//     product => {
+//       addToCart(product);
+//     },
+//     [addToCart],
+//   );
 
-//   const handleIncrement = useCallback((productId) => {
-//     incrementItem(productId);
-//   }, [incrementItem]);
+//   const handleIncrement = useCallback(
+//     productId => {
+//       incrementItem(productId);
+//     },
+//     [incrementItem],
+//   );
 
-//   const handleDecrement = useCallback((productId) => {
-//     decrementItem(productId);
-//   }, [decrementItem]);
+//   // ✅ FIXED: Safe decrement that checks count before decrementing
+//   const handleDecrement = useCallback(
+//     productId => {
+//       const currentCount = getItemQuantity(productId);
+//       if (currentCount > 1) {
+//         decrementItem(productId);
+//       } else if (currentCount === 1) {
+//         decrementItem(productId);
+//       }
+//     },
+//     [decrementItem, removeItem, getItemQuantity],
+//   );
 
-//   const handleRemove = useCallback((productId) => {
-//     removeItem(productId);
-//   }, [removeItem]);
+//   const handleRemove = useCallback(
+//     productId => {
+//       decrementItem(productId);
+//     },
+//     [decrementItem],
+//   );
 
 //   // Memoized counter button component
-//   const renderCounterButton = useCallback((product) => {
-//     const count = getItemQuantity(product.id);
+//   const renderCounterButton = useCallback(
+//     product => {
+//       const count = getItemQuantity(product.id);
+//       const buttonStyles = isTablet ? tabletStyles : styles;
 
-//     if (count === 0) {
+//       if (count === 0) {
+//         return (
+//           <TouchableOpacity
+//             style={buttonStyles.addButton}
+//             onPress={() => handleAddToCart(product)}
+//             activeOpacity={0.7}
+//           >
+//             <PlusIcon width={isTablet ? 25 : 15} height={isTablet ? 25 : 15} />
+//           </TouchableOpacity>
+//         );
+//       } else if (count === 1) {
+//         return (
+//           <View style={buttonStyles.counterContainer}>
+//             <TouchableOpacity
+//               style={buttonStyles.deleteButton}
+//               onPress={() => handleRemove(product.id)}
+//               activeOpacity={0.7}
+//             >
+//               <Delete width={isTablet ? 25 : 15} height={isTablet ? 25 : 15} />
+//             </TouchableOpacity>
+//             <Text style={buttonStyles.counterText}>{count}</Text>
+//             <TouchableOpacity
+//               style={buttonStyles.incrementButton}
+//               onPress={() => handleIncrement(product.id)}
+//               activeOpacity={0.7}
+//             >
+//               <PlusIcon
+//                 width={isTablet ? 25: 15}
+//                 height={isTablet ? 25: 15}
+//               />
+//             </TouchableOpacity>
+//           </View>
+//         );
+//       } else {
+//         return (
+//           <View style={buttonStyles.counterContainer}>
+//             <TouchableOpacity
+//               style={buttonStyles.decrementButton}
+//               onPress={() => handleDecrement(product.id)}
+//               activeOpacity={0.7}
+//             >
+//               <Minusicon
+//                 width={isTablet ? 25: 15}
+//                 height={isTablet ? 25 : 15}
+//               />
+//             </TouchableOpacity>
+//             <Text style={buttonStyles.counterText}>{count}</Text>
+//             <TouchableOpacity
+//               style={buttonStyles.incrementButton}
+//               onPress={() => handleIncrement(product.id)}
+//               activeOpacity={0.7}
+//             >
+//               <PlusIcon
+//                 width={isTablet ? 25 : 15}
+//                 height={isTablet ? 25 : 15}
+//               />
+//             </TouchableOpacity>
+//           </View>
+//         );
+//       }
+//     },
+//     [
+//       getItemQuantity,
+//       handleAddToCart,
+//       handleIncrement,
+//       handleDecrement,
+//       handleRemove,
+//       isTablet,
+//     ],
+//   );
+
+//   // Updated category render with tablet support
+//   const renderCategory = useCallback(
+//     ({ item }) => {
+//       const categoryStyles = isTablet ? tabletStyles : styles;
+  
+//       const handlePress = () => {
+//         if (item.screen === 'Browse') {
+//           // 👇 Call your API fetch when clicking "BROWSE & CATEGORIES"
+//           handleViewAllNewArrivals();
+//         } else {
+//           // 👇 Default navigation for others
+//           navigation.navigate(item.screen);
+//         }
+//       };
+  
 //       return (
 //         <TouchableOpacity
-//           style={styles.addButton}
-//           onPress={() => handleAddToCart(product)}
-//           activeOpacity={0.7}
+//           style={categoryStyles.categoryCardContainer}
+//           onPress={handlePress}
+//           activeOpacity={0.8}
 //         >
-//           <PlusIcon/>
+//           <Image source={item.img} style={categoryStyles.categoryImage} />
+//           <View style={categoryStyles.categoryCard}>
+//             <Text style={categoryStyles.categoryText}>{item.title}</Text>
+//           </View>
 //         </TouchableOpacity>
 //       );
-//     } else if (count === 1) {
+//     },
+//     [navigation, isTablet, handleViewAll],
+//   );
+  
+
+//   // New render function for New Arrival products with tablet support
+//   const renderNewArrivalProduct = useCallback(
+//     ({ item }) => {
+//       const productStyles = isTablet ? tabletStyles : styles;
+
 //       return (
-//         <View style={styles.counterContainer}>
+//         <View style={productStyles.newArrivalProductCard}>
 //           <TouchableOpacity
-//             style={styles.deleteButton}
-//             onPress={() => handleRemove(product.id)}
-//             activeOpacity={0.7}
+//             onPress={() =>
+//               navigation.navigate('SingleProduct', { product: item })
+//             }
+//             activeOpacity={0.8}
 //           >
-//             <Delete/>
+//             <View style={productStyles.productImageContainer}>
+//               <Image
+//                 source={item.image}
+//                 style={productStyles.productImage}
+//                 resizeMode="cover"
+//               />
+//             </View>
 //           </TouchableOpacity>
-//           <Text style={styles.counterText}>{count}</Text>
-//           <TouchableOpacity
-//             style={styles.incrementButton}
-//             onPress={() => handleIncrement(product.id)}
-//             activeOpacity={0.7}
-//           >
-//             <PlusIcon/>
-//           </TouchableOpacity>
+//           <Text style={productStyles.productName}>{item.name}</Text>
+//           <View style={productStyles.productTags}>
+//             <Text style={productStyles.productTag}>{item.category}</Text>
+//             <Text style={productStyles.productTag}>{item.subcategory}</Text>
+//           </View>
+//           <Text style={productStyles.packSize}>
+//             Pack Size:{' '}
+//             <Text style={productStyles.packSizeValue}>{item.packSize}</Text>
+//           </Text>
+//           <View style={productStyles.productFooter}>
+//             <Text style={productStyles.productPrice}>{item.price}</Text>
+//             {renderCounterButton(item)}
+//           </View>
 //         </View>
 //       );
-//     } else {
+//     },
+//     [navigation, renderCounterButton, isTablet],
+//   );
+
+//   const renderLiveOffer = useCallback(
+//     ({ item }) => {
+//       const offerStyles = isTablet ? tabletStyles : styles;
+
 //       return (
-//         <View style={styles.counterContainer}>
-//           <TouchableOpacity
-//             style={styles.decrementButton}
-//             onPress={() => handleDecrement(product.id)}
-//             activeOpacity={0.7}
-//           >
-//             <Minusicon/>
-//           </TouchableOpacity>
-//           <Text style={styles.counterText}>{count}</Text>
-//           <TouchableOpacity
-//             style={styles.incrementButton}
-//             onPress={() => handleIncrement(product.id)}
-//             activeOpacity={0.7}
-//           >
-//             <PlusIcon/>
-//           </TouchableOpacity>
-//         </View>
+      
+
+//         <View style={offerStyles.liveOfferProductCard}>
+//   <View style={offerStyles.offerBadge}>
+//     <Text style={offerStyles.offerBadgeText}>{item.offerText}</Text>
+//   </View>
+
+//   <TouchableOpacity
+//     onPress={() => navigation.navigate('SingleProduct', { product: item })}
+//     activeOpacity={0.8}
+//   >
+//     <View style={offerStyles.productImageContainer}>
+//       <Image
+//         source={item.image}
+//         style={offerStyles.productImage}
+//         resizeMode="cover"
+//       />
+//     </View>
+//   </TouchableOpacity>
+
+//   {/* ✅ Product name with horizontal scroll if longer than 21 characters */}
+//   {item.name.length > 21 ? (
+//     <ScrollView
+//       horizontal
+//       showsHorizontalScrollIndicator={true}
+//       contentContainerStyle={{ flexGrow: 1 }}
+//       style={{ maxWidth: 170 }}
+//     >
+//       <Text
+//         style={[offerStyles.productName, { width: 'auto', paddingRight: 20 }]}
+//         numberOfLines={1}
+//       >
+//         {item.name}
+//       </Text>
+//     </ScrollView>
+//   ) : (
+//     <Text style={offerStyles.productName}>{item.name}</Text>
+//   )}
+
+//   <View style={offerStyles.productTags}>
+//     <Text style={offerStyles.productTag}>{item.category}</Text>
+//     <Text style={offerStyles.productTag}>{item.subcategory}</Text>
+//   </View>
+
+//   <Text style={offerStyles.packSize}>
+//     Pack Size:{' '}
+//     <Text style={offerStyles.packSizeValue}>{item.packSize}</Text>
+//   </Text>
+
+//   <View style={offerStyles.priceContainer}>
+//     <Text style={offerStyles.wasText}>
+//       Was:{' '}
+//       <Text style={offerStyles.originalPrice}>
+//         {item.originalPrice}
+//       </Text>
+//     </Text>
+//     <Text style={offerStyles.nowText}>Now:</Text>
+//   </View>
+
+//   <View style={offerStyles.productFooter}>
+//     <Text style={offerStyles.productPrice}>{item.currentPrice}</Text>
+//     {renderCounterButton(item)}
+//   </View>
+// </View>
+
 //       );
-//     }
-//   }, [getItemQuantity, handleAddToCart, handleIncrement, handleDecrement, handleRemove]);
+//     },
+//     [navigation, renderCounterButton, isTablet],
+//   );
 
-//   // Updated category render with landscape responsive spacing
-//   const renderCategory = useCallback(({ item }) => (
-//     <TouchableOpacity
-//       style={[
-//         styles.categoryCardContainer,
-//         isLandscape && {
-//           marginRight: (screenWidth - (86 * 4)) / 5 // Distribute remaining space evenly
-//         }
-//       ]}
-//       onPress={() => navigation.navigate(item.screen)}
-//       activeOpacity={0.8}
-//     >
-//       <Image source={item.img} style={styles.categoryImage} />
-//       <View style={styles.categoryCard}>
-//         <Text style={styles.categoryText}>{item.title}</Text>
-//       </View>
-//     </TouchableOpacity>
-//   ), [navigation, isLandscape, screenWidth]);
+//   const renderProductCategory = useCallback(
+//     ({ item }) => {
+//       const catStyles = isTablet ? tabletStyles : styles;
 
-//   // New render function for New Arrival products with horizontal scroll
-//   const renderNewArrivalProduct = useCallback(({ item }) => (
-//     <View style={styles.newArrivalProductCard}>
-//       <TouchableOpacity
-//         onPress={() => navigation.navigate('SingleProduct', { product: item })}
-//         activeOpacity={0.8}
-//       >
-//         <View style={styles.productImageContainer}>
-//           <Image
-//             source={item.image}
-//             style={styles.productImage}
-//             resizeMode="cover"
-//           />
-//         </View>
-//       </TouchableOpacity>
-//       <Text style={styles.productName}>{item.name}</Text>
-//       <View style={styles.productTags}>
-//         <Text style={styles.productTag}>{item.category}</Text>
-//         <Text style={styles.productTag}>{item.subcategory}</Text>
-//       </View>
-//       <Text style={styles.packSize}>
-//         Pack Size: <Text style={styles.packSizeValue}>{item.packSize}</Text>
-//       </Text>
-//       <View style={styles.productFooter}>
-//         <Text style={styles.productPrice}>{item.price}</Text>
-//         {renderCounterButton(item)}
-//       </View>
-//     </View>
-//   ), [navigation, renderCounterButton]);
-
-//   const renderLiveOffer = useCallback(({ item }) => (
-//     <View style={styles.liveOfferProductCard}>
-//       <View style={styles.offerBadge}>
-//         <Text style={styles.offerBadgeText}>{item.offerText}</Text>
-//       </View>
-//       <TouchableOpacity
-//         onPress={() => navigation.navigate('SingleProduct', { product: item })}
-//         activeOpacity={0.8}
-//       >
-//         <View style={styles.productImageContainer}>
-//           <Image
-//             source={item.image} // Now using the same images as New Arrival
-//             style={styles.productImage}
-//             resizeMode="cover"
-//           />
-//         </View>
-//       </TouchableOpacity>
-//       <Text style={styles.productName}>{item.name}</Text>
-//       <View style={styles.productTags}>
-//         <Text style={styles.productTag}>{item.category}</Text>
-//         <Text style={styles.productTag}>{item.subcategory}</Text>
-//       </View>
-//       <Text style={styles.packSize}>
-//         Pack Size: <Text style={styles.packSizeValue}>{item.packSize}</Text>
-//       </Text>
-//       <View style={styles.priceContainer}>
-//         <Text style={styles.wasText}>Was: <Text style={styles.originalPrice}>{item.originalPrice}</Text></Text>
-//         <Text style={styles.nowText}>Now:</Text>
-//       </View>
-//       <View style={styles.productFooter}>
-//         <Text style={styles.productPrice}>{item.currentPrice}</Text>
-//         {renderCounterButton(item)}
-//       </View>
-//     </View>
-//   ), [navigation, renderCounterButton]);
-
-//   const renderProductCategory = useCallback(({ item }) => (
-//     <TouchableOpacity
-//       key={item.id}
-//       style={styles.productCategoryItem}
-//       activeOpacity={0.8}
-//     >
-//       <View style={styles.productCategoryImageContainer}>
-//         <Image source={{ uri: item.image }} style={styles.productCategoryImage} />
-//       </View>
-//       <Text style={styles.productCategoryName}>{item.name}</Text>
-//       <Text style={styles.productCategoryCount}>{item.products} Products</Text>
-//     </TouchableOpacity>
-//   ), []);
+//       return (
+//         <TouchableOpacity
+//           key={item.id}
+//           style={catStyles.productCategoryItem}
+//           activeOpacity={0.8}
+//         >
+//           <View style={catStyles.productCategoryImageContainer}>
+//             <Image
+//               source={{ uri: item.image }}
+//               style={catStyles.productCategoryImage}
+//             />
+//           </View>
+//           <Text style={catStyles.productCategoryName}>{item.name}</Text>
+//           <Text style={catStyles.productCategoryCount}>
+//             {item.products} Products
+//           </Text>
+//         </TouchableOpacity>
+//       );
+//     },
+//     [isTablet],
+//   );
 
 //   return (
 //     <SafeAreaView style={styles.container}>
@@ -427,23 +663,55 @@
 //         colors={['#455625', '#97BC51']}
 //         start={{ x: 0.5, y: 0 }}
 //         end={{ x: 0.5, y: 1 }}
-//         style={styles.header}
+//         style={isTablet ? tabletStyles.header : styles.header}
 //       >
-//         <View style={styles.logoContainer}>
+//         <View
+//           style={isTablet ? tabletStyles.logoContainer : styles.logoContainer}
+//         >
 //           <UnitedFoodLogo />
 //         </View>
 
-//         <View style={styles.searchContainer}>
+//         <View
+//           style={
+//             isTablet ? tabletStyles.searchContainer : styles.searchContainer
+//           }
+//         >
 //           <TouchableOpacity
-//             style={styles.searchBar}
+//             style={isTablet ? tabletStyles.searchBar : styles.searchBar}
 //             onPress={() => navigation.navigate('Search')}
 //             activeOpacity={0.7}
 //           >
-//             <Text style={styles.searchPlaceholder}>Search</Text>
-//             <Searchicon/>
+//             <Text
+//               style={
+//                 isTablet
+//                   ? tabletStyles.searchPlaceholder
+//                   : styles.searchPlaceholder
+//               }
+//             >
+//               Search
+//             </Text>
+//             <Searchicon
+//               width={isTablet ? 30 : 15}
+//               height={isTablet ? 30 : 15}
+//             />
 //           </TouchableOpacity>
-//           <TouchableOpacity onPress={()=> navigation.navigate('Notifications')} style={styles.notificationButton} activeOpacity={0.7}>
-//             <Image source={notificationIcon} />
+//           <TouchableOpacity
+//             onPress={() => navigation.navigate('Notifications')}
+//             style={
+//               isTablet
+//                 ? tabletStyles.notificationButton
+//                 : styles.notificationButton
+//             }
+//             activeOpacity={0.7}
+//           >
+//             <Image
+//               source={notificationIcon}
+//               style={
+//                 isTablet
+//                   ? tabletStyles.logoNotification
+//                   : styles.logoNotification
+//               }
+//             />
 //           </TouchableOpacity>
 //         </View>
 //       </LinearGradient>
@@ -451,7 +719,9 @@
 //       {/* Main ScrollView with optimizations */}
 //       <ScrollView
 //         style={styles.scrollView}
-//         contentContainerStyle={styles.scrollContent}
+//         contentContainerStyle={
+//           isTablet ? tabletStyles.scrollContent : styles.scrollContent
+//         }
 //         showsVerticalScrollIndicator={false}
 //         bounces={true}
 //         bouncesZoom={false}
@@ -463,85 +733,105 @@
 //         keyboardShouldPersistTaps="handled"
 //       >
 //         {/* Banner Slider */}
-//         <View style={styles.bannerContainer}>
+//         <View
+//           style={
+//             isTablet ? tabletStyles.bannerContainer : styles.bannerContainer
+//           }
+//         >
 //           <FlatList
 //             ref={sliderRef}
 //             data={bannerImages}
 //             renderItem={renderBannerItem}
-//             keyExtractor={(item) => item.id}
+//             keyExtractor={item => item.id}
 //             horizontal
 //             pagingEnabled
 //             showsHorizontalScrollIndicator={false}
 //             onMomentumScrollEnd={onSlideChange}
 //           />
-//           <View style={styles.bannerDots}>
+//           <View style={isTablet ? tabletStyles.bannerDots : styles.bannerDots}>
 //             {bannerImages.map((item, index) => (
 //               <View
 //                 key={`banner-dot-${item.id}-${index}`}
 //                 style={[
-//                   styles.dot,
-//                   currentSlide === index && styles.activeDot
+//                   isTablet ? tabletStyles.dot : styles.dot,
+//                   currentSlide === index &&
+//                     (isTablet ? tabletStyles.activeDot : styles.activeDot),
 //                 ]}
 //               />
 //             ))}
 //           </View>
 //         </View>
 
-//         {/* Categories - Now responsive in landscape */}
-//         <View style={[
-//           styles.categoriesContainer,
-//           isLandscape && {
-//             maxWidth: '100%',
-//             paddingHorizontal: 20 // Better padding in landscape
+//         {/* Categories - Tablet optimized to cover full screen */}
+//         <View
+//           style={
+//             isTablet
+//               ? tabletStyles.categoriesContainer
+//               : styles.categoriesContainer
 //           }
-//         ]}>
+//         >
 //           <FlatList
 //             data={categories}
 //             renderItem={renderCategory}
-//             keyExtractor={(item) => item.id}
+//             keyExtractor={item => item.id}
 //             horizontal
 //             showsHorizontalScrollIndicator={false}
-//             contentContainerStyle={[
-//               styles.categoriesGrid,
-//               isLandscape && {
-//                 justifyContent: 'space-between',
-//                 paddingHorizontal: 10,
-//                 width: screenWidth - 40
-//               }
-//             ]}
+//             contentContainerStyle={
+//               isTablet ? tabletStyles.categoriesGrid : styles.categoriesGrid
+//             }
 //             removeClippedSubviews={Platform.OS === 'android'}
 //             maxToRenderPerBatch={4}
 //             windowSize={5}
 //             initialNumToRender={4}
-//             scrollEnabled={!isLandscape} // Disable scroll in landscape since all 4 fit
+//             scrollEnabled={!isTablet}
 //           />
 //         </View>
 
 //         {/* New Arrival Section */}
-//         <View style={styles.sectionHeader}>
-//           <Text style={styles.sectionTitle}>New Arrival</Text>
-//           <TouchableOpacity
-//             style={styles.viewAllContainer}
-//             onPress={() => navigation.navigate('Browse')}
-//             activeOpacity={0.7}
+//         <View
+//           style={isTablet ? tabletStyles.sectionHeader : styles.sectionHeader}
+//         >
+//           <Text
+//             style={isTablet ? tabletStyles.sectionTitle : styles.sectionTitle}
 //           >
-//             <Text style={styles.viewAllText}>View All</Text>
-//             <Image
-//               source={arrow}
-//               style={styles.arrowImage}
-//             />
-//           </TouchableOpacity>
+//             New Arrival
+//           </Text>
+     
+//           <TouchableOpacity
+//   style={isTablet ? tabletStyles.viewAllContainer : styles.viewAllContainer}
+//   onPress={handleViewAllNewArrivals}
+//   activeOpacity={0.7}
+// >
+//   <Text style={isTablet ? tabletStyles.viewAllText : styles.viewAllText}>
+//     View All
+//   </Text>
+//   <Image
+//     source={arrow}
+//     style={isTablet ? tabletStyles.arrowImage : styles.arrowImage}
+//   />
+// </TouchableOpacity>
+
 //         </View>
 
 //         {/* New Arrival Products with Horizontal Scroll */}
-//         <View style={styles.newArrivalContainer}>
+//         <View
+//           style={
+//             isTablet
+//               ? tabletStyles.newArrivalContainer
+//               : styles.newArrivalContainer
+//           }
+//         >
 //           <FlatList
 //             data={newArrivalProducts}
 //             renderItem={renderNewArrivalProduct}
-//             keyExtractor={(item) => `new-arrival-${item.id}`}
+//             keyExtractor={item => `new-arrival-${item.id}`}
 //             horizontal
 //             showsHorizontalScrollIndicator={false}
-//             contentContainerStyle={styles.newArrivalScrollContent}
+//             contentContainerStyle={
+//               isTablet
+//                 ? tabletStyles.newArrivalScrollContent
+//                 : styles.newArrivalScrollContent
+//             }
 //             removeClippedSubviews={Platform.OS === 'android'}
 //             maxToRenderPerBatch={4}
 //             windowSize={5}
@@ -549,68 +839,118 @@
 //           />
 //         </View>
 
-//         {/* Product Categories Section */}
-//         <View style={styles.newSection}>
-//           <View style={styles.sectionHeader}>
-//             <Text style={styles.sectionTitle}>Product Categories</Text>
-//             <TouchableOpacity  style={styles.viewAllContainer}
-//               onPress={() => navigation.navigate("Categories")}
-//               activeOpacity={0.7}
+//         {/* Product Categories Section - Tablet: Horizontal Scroll in One Row */}
+//         <View style={isTablet ? tabletStyles.newSection : styles.newSection}>
+//           <View
+//             style={isTablet ? tabletStyles.sectionHeader : styles.sectionHeader}
+//           >
+//             <Text
+//               style={isTablet ? tabletStyles.sectionTitle : styles.sectionTitle}
 //             >
-//               <Text style={styles.viewAllText}>View All</Text>
-//               <Image
-//               source={arrow}
-//               style={styles.arrowImage}
+//               Product Categories
+//             </Text>
+//             <TouchableOpacity
+//   style={isTablet ? tabletStyles.viewAllContainer : styles.viewAllContainer}
+//   onPress={handleViewAll}
+//   activeOpacity={0.7}
+// >
+//   <Text style={isTablet ? tabletStyles.viewAllText : styles.viewAllText}>
+//     View All
+//   </Text>
+//   <Image
+//     source={arrow}
+//     style={isTablet ? tabletStyles.arrowImage : styles.arrowImage}
+//   />
+// </TouchableOpacity>
+//           </View>
+
+//           {isTablet ? (
+//             // Tablet: Horizontal scroll
+//             <FlatList
+//               data={productCategories}
+//               renderItem={renderProductCategory}
+//               keyExtractor={(item, index) => item.id || `product-category-${index}`}
+//               horizontal
+//               showsHorizontalScrollIndicator={false}
+//               contentContainerStyle={tabletStyles.productCategoryScrollContent}
+//               removeClippedSubviews={Platform.OS === 'android'}
 //             />
-//             </TouchableOpacity>
-//           </View>
-//           <View style={styles.productCategoryGrid}>
-//             {productCategories.map((item) => (
-//               <TouchableOpacity
-//                 key={`product-category-${item.id}`}
-//                 style={styles.productCategoryItem}
-//                 activeOpacity={0.8}
-//               >
-//                 <View style={styles.productCategoryImageContainer}>
-//                   <Image
-//                     source={{ uri: item.image }}
-//                     style={styles.productCategoryImage}
-//                     loadingIndicatorSource={{ uri: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' }}
-//                   />
-//                 </View>
-//                 <Text style={styles.productCategoryName}>{item.name}</Text>
-//                 <Text style={styles.productCategoryCount}>{item.products} Products</Text>
-//               </TouchableOpacity>
-//             ))}
-//           </View>
+//           ) : (
+//             // Mobile: Grid layout
+//             <View style={styles.productCategoryGrid}>
+//               {productCategories.map((item, index) => (
+//                 <TouchableOpacity
+//                   key={item.id || `product-category-${index}`}
+//                   style={styles.productCategoryItem}
+//                   activeOpacity={0.8}
+//                 >
+//                   <View style={styles.productCategoryImageContainer}>
+//                     <Image
+//                      source={{ uri: item.image }}
+//                       style={styles.productCategoryImage}
+//                       loadingIndicatorSource={{
+//                         uri: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+//                       }}
+//                     />
+//                   </View>
+//                   <Text style={styles.productCategoryName}>{item.name}</Text>
+//                   <Text style={styles.productCategoryCount}>
+//                     {item.products} Products
+//                   </Text>
+//                 </TouchableOpacity>
+//               ))}
+//             </View>
+//           )}
 //         </View>
 
 //         {/* Live Offers Section with Horizontal Scroll */}
-//         <View style={styles.newSection}>
-//           <View style={styles.sectionHeader}>
-//             <Text style={styles.sectionTitle}>Live Offers</Text>
+//         <View style={isTablet ? tabletStyles.newSection : styles.newSection}>
+//           <View
+//             style={isTablet ? tabletStyles.sectionHeader : styles.sectionHeader}
+//           >
+//             <Text
+//               style={isTablet ? tabletStyles.sectionTitle : styles.sectionTitle}
+//             >
+//               Live Offers
+//             </Text>
 //             <TouchableOpacity
-//              style={styles.viewAllContainer}
-//               onPress={() => navigation.navigate("Offers")}
+//               style={
+//                 isTablet
+//                   ? tabletStyles.viewAllContainer
+//                   : styles.viewAllContainer
+//               }
+//               onPress={() => navigation.navigate('Offers')}
 //               activeOpacity={0.7}
 //             >
-
-//               <Text style={styles.viewAllText}>View All</Text>
+//               <Text
+//                 style={isTablet ? tabletStyles.viewAllText : styles.viewAllText}
+//               >
+//                 View All
+//               </Text>
 //               <Image
-//               source={arrow}
-//               style={styles.arrowImage}
-//             />
+//                 source={arrow}
+//                 style={isTablet ? tabletStyles.arrowImage : styles.arrowImage}
+//               />
 //             </TouchableOpacity>
 //           </View>
-//           {/* Updated Live Offers with Horizontal Scroll */}
-//           <View style={styles.liveOffersContainer}>
+//           <View
+//             style={
+//               isTablet
+//                 ? tabletStyles.liveOffersContainer
+//                 : styles.liveOffersContainer
+//             }
+//           >
 //             <FlatList
 //               data={liveOffers}
 //               renderItem={renderLiveOffer}
-//               keyExtractor={(item) => `live-offer-${item.id}`}
+//               keyExtractor={item => `live-offer-${item.id}`}
 //               horizontal
 //               showsHorizontalScrollIndicator={false}
-//               contentContainerStyle={styles.liveOffersScrollContent}
+//               contentContainerStyle={
+//                 isTablet
+//                   ? tabletStyles.liveOffersScrollContent
+//                   : styles.liveOffersScrollContent
+//               }
 //               removeClippedSubviews={Platform.OS === 'android'}
 //               maxToRenderPerBatch={4}
 //               windowSize={5}
@@ -621,12 +961,13 @@
 //       </ScrollView>
 //     </SafeAreaView>
 //   );
-// };
+// }; 
 
+// // MOBILE STYLES
 // const styles = StyleSheet.create({
 //   container: {
 //     flex: 1,
-//     backgroundColor: '#f5f5f5'
+//     backgroundColor: '#f5f5f5',
 //   },
 //   header: {
 //     width: '100%',
@@ -674,13 +1015,18 @@
 //     }),
 //   },
 //   searchPlaceholder: {
-//     fontSize: 15,
-//     color: '#999',
-//     marginLeft: 6
+//     fontSize: 12,
+//     fontFamily: font.regular,
+//     color: '#717171',
+//     fontWeight:400,
+//     marginLeft: 6,
 //   },
 //   notificationButton: {
 //     padding: 8,
-//     borderRadius: 20
+//   },
+//   logoNotification: {
+//     width: 18,
+//     height: 18,
 //   },
 
 //   scrollView: {
@@ -692,7 +1038,7 @@
 //   },
 
 //   bannerContainer: {
-//     marginTop:5,
+//     marginTop: 5,
 //     marginBottom: 10,
 //   },
 //   bannerSlide: {
@@ -701,14 +1047,12 @@
 //     justifyContent: 'center',
 //     alignItems: 'center',
 //     marginHorizontal: 8,
-
 //   },
 //   bannerImage: {
 //     width: 366,
 //     height: 158,
 //     borderRadius: 12,
 //     opacity: 1,
-
 //   },
 //   bannerDots: {
 //     paddingTop: 0,
@@ -725,16 +1069,17 @@
 //   },
 //   activeDot: {
 //     backgroundColor: '#A7C257',
-//     width: 40 ,
+//     width: 40,
 //   },
 
 //   categoriesContainer: {
 //     paddingHorizontal: 10,
-//     marginTop: 10,
+//     marginTop: 7,
 //     maxWidth: 400,
 //   },
 //   categoriesGrid: {
 //     paddingRight: 10,
+//     marginBottom:12
 //   },
 //   categoryCardContainer: {
 //     marginTop: 8,
@@ -776,8 +1121,10 @@
 //   },
 //   categoryText: {
 //     fontSize: 10,
+//     fontFamily: font.semibold,
 //     fontWeight: Platform.OS === 'ios' ? '800' : 'bold',
 //     textAlign: 'center',
+//     fontWeight:600,
 //     color: '#000000',
 //     marginTop: 5,
 //   },
@@ -788,20 +1135,23 @@
 //     justifyContent: 'space-between',
 //     alignItems: 'center',
 //     marginBottom: 15,
+    
 //   },
 //   sectionTitle: {
 //     fontSize: 20,
+//     fontFamily: font.semibold,
 //     fontWeight: '600',
-//     color: 'black'
+//     color: 'black',
 //   },
 //   viewAllContainer: {
 //     flexDirection: 'row',
 //     alignItems: 'center',
 //   },
 //   viewAllText: {
-//     fontSize: 14,
-//     color: '#666',
-//     fontWeight: '400'
+//     fontSize: 12,
+//     fontFamily: font.medium,
+//     color: '#7E7E7E',
+//     fontWeight: '500',
 //   },
 //   arrowImage: {
 //     marginRight: 10,
@@ -810,7 +1160,6 @@
 //     height: 10,
 //   },
 
-//   // New Arrival Container with Horizontal Scroll
 //   newArrivalContainer: {
 //     marginBottom: 15,
 //   },
@@ -819,7 +1168,6 @@
 //     paddingRight: 3,
 //   },
 
-//   // Live Offers styles for horizontal scroll - completely separate
 //   liveOffersContainer: {
 //     marginBottom: 15,
 //   },
@@ -827,28 +1175,6 @@
 //     paddingRight: 3,
 //   },
 
-//   productCard: {
-//     backgroundColor: 'white',
-//     borderRadius: 10,
-//     padding: 7,
-//     width: 183,
-//     marginBottom: 15,
-//     borderWidth: Platform.OS === 'ios' ? 0 : 0.1,
-//     marginHorizontal: 3,
-//     position: 'relative',
-//     ...Platform.select({
-//       ios: {
-//         shadowColor: '#000',
-//         shadowOffset: { width: 0, height: 2 },
-//         shadowOpacity: 0.08,
-//         shadowRadius: 4,
-//       },
-//       android: {
-//         elevation: 3,
-//       },
-//     }),
-//   },
-//   // Separate New Arrival Product Card
 //   newArrivalProductCard: {
 //     backgroundColor: 'white',
 //     borderRadius: 10,
@@ -870,12 +1196,11 @@
 //       },
 //     }),
 //   },
-//   // Separate Live Offer Product Card
 //   liveOfferProductCard: {
 //     backgroundColor: 'white',
 //     borderRadius: 10,
 //     padding: 7,
-//     marginLeft:1,
+//     marginLeft: 1,
 //     width: 176,
 //     marginBottom: 15,
 //     borderWidth: Platform.OS === 'ios' ? 0 : 0.1,
@@ -886,7 +1211,6 @@
 //         shadowColor: '#000',
 //         shadowOffset: { width: 0, height: 2 },
 //         shadowOpacity: 0.08,
-
 //       },
 //       android: {
 //         elevation: 3,
@@ -897,11 +1221,15 @@
 //     alignItems: 'center',
 //   },
 //   productImage: {
-//     width: 110,
-//     height: 140
+//     // width: 110,
+//     // height: 140,
+//  width: '30%',  // Takes 30% of parent container width
+//   aspectRatio: 11/14,  // Maintains the same ratio as 110:140
+
 //   },
 //   productName: {
 //     fontSize: 16,
+//     fontFamily: font.medium,
 //     fontWeight: '500',
 //     color: 'black',
 //     marginBottom: 5,
@@ -909,13 +1237,14 @@
 //   productTags: {
 //     flexDirection: 'row',
 //     flexWrap: 'wrap',
-//     marginBottom: 8
+//     marginBottom: 8,
 //   },
 //   productTag: {
 //     paddingHorizontal: 6,
 //     paddingVertical: 2,
 //     borderRadius: 5,
 //     fontSize: 10,
+//     fontFamily: font.medium,
 //     fontWeight: '500',
 //     color: 'black',
 //     marginRight: 4,
@@ -925,14 +1254,16 @@
 //   },
 //   packSize: {
 //     fontSize: 12,
+//     fontFamily: font.regular,
 //     color: '#000',
 //     marginBottom: 10,
-//     fontWeight: '400'
+//     fontWeight: '400',
 //   },
 //   packSizeValue: {
 //     fontSize: 12,
+//     fontFamily: font.medium,
 //     fontWeight: '500',
-//     color: 'black'
+//     color: 'black',
 //   },
 //   productFooter: {
 //     flexDirection: 'row',
@@ -941,7 +1272,8 @@
 //   },
 //   productPrice: {
 //     fontSize: 20,
-//     fontWeight: '700',
+//     fontFamily: font.semibold,
+//     fontWeight: '600',
 //     color: 'black',
 //   },
 //   addButton: {
@@ -952,20 +1284,19 @@
 //     justifyContent: 'center',
 //     alignItems: 'center',
 //   },
-
 //   counterContainer: {
 //     flexDirection: 'row',
 //     alignItems: 'center',
 //     backgroundColor: '#D9D9D9',
 //     borderRadius: 5,
 //     paddingVertical: 2,
-
 //   },
 //   counterText: {
 //     fontSize: 14,
+//     fontFamily: font.bold,
 //     fontWeight: 'bold',
 //     color: '#333',
-//     marginHorizontal: 8,
+//     marginHorizontal: 2,
 //     minWidth: 20,
 //     textAlign: 'center',
 //   },
@@ -993,7 +1324,6 @@
 //     justifyContent: 'center',
 //     alignItems: 'center',
 //   },
-
 //   offerBadge: {
 //     position: 'absolute',
 //     top: 3,
@@ -1007,6 +1337,7 @@
 //   offerBadgeText: {
 //     color: 'white',
 //     fontSize: 9,
+//     fontFamily: font.regular,
 //     fontWeight: '400',
 //   },
 //   priceContainer: {
@@ -1014,26 +1345,27 @@
 //   },
 //   wasText: {
 //     fontSize: 12,
+//     fontFamily: font.regular,
 //     color: 'black',
 //     marginBottom: 2,
 //   },
 //   originalPrice: {
 //     fontSize: 12,
+//     fontFamily: font.medium,
 //     color: 'black',
 //     fontWeight: '500',
 //     textDecorationLine: 'line-through',
 //   },
 //   nowText: {
 //     fontSize: 12,
+//     fontFamily: font.regular,
 //     color: 'black',
 //     marginBottom: 1,
 //   },
-
 //   newSection: {
-//     marginTop: 20,
+//     marginTop: 1,
 //     paddingHorizontal: 8,
 //   },
-
 //   productCategoryGrid: {
 //     flexDirection: 'row',
 //     flexWrap: 'wrap',
@@ -1051,7 +1383,7 @@
 //     borderRadius: 50,
 //     overflow: 'hidden',
 //     marginBottom: 12,
-//     borderColor: "#D9D9D9",
+//     borderColor: '#D9D9D9',
 //     borderWidth: 5,
 //     ...Platform.select({
 //       ios: {
@@ -1072,6 +1404,7 @@
 //   },
 //   productCategoryName: {
 //     fontSize: 14,
+//     fontFamily: font.medium,
 //     fontWeight: '500',
 //     color: 'black',
 //     textAlign: 'center',
@@ -1079,6 +1412,463 @@
 //   },
 //   productCategoryCount: {
 //     fontSize: 12,
+//     fontFamily: font.regular,
+//     color: '#454545',
+//     textAlign: 'center',
+//     fontWeight: '400',
+//   },
+// });
+
+// // ==========================================
+// // TABLET STYLES
+// // ==========================================
+// const tabletStyles = StyleSheet.create({
+//   // Header styles for tablet
+//   header: {
+//     width: '100%',
+//     paddingHorizontal: 40,
+//     paddingBottom: 30,
+//     paddingTop: Platform.OS === 'ios' ? 15 : 10,
+//     height: Platform.OS === 'ios' ? 140 : 130,
+//     borderBottomLeftRadius: 50,
+//     borderBottomRightRadius: 50,
+//     justifyContent: 'flex-start',
+//     alignItems: 'center',
+//   },
+//   logoContainer: {
+//     alignItems: 'center',
+//     marginBottom: 12,
+//     marginTop: Platform.OS === 'ios' ? 0 : 10,
+//   },
+//   searchContainer: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     width: '100%',
+//     maxWidth: 800,
+//     justifyContent: 'space-between',
+//   },
+//   searchBar: {
+//     flex: 1,
+//     justifyContent: 'space-between',
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     backgroundColor: 'white',
+//     borderRadius: 30,
+//     paddingHorizontal: 20,
+//     height: 50,
+//     marginRight: 15,
+//     ...Platform.select({
+//       ios: {
+//         shadowColor: '#000',
+//         shadowOffset: { width: 0, height: 2 },
+//         shadowOpacity: 0.1,
+//         shadowRadius: 4,
+//       },
+//       android: {
+//         elevation: 4,
+//       },
+//     }),
+//   },
+//   searchPlaceholder: {
+//     fontSize: 20,
+//     fontFamily: font.regular,
+//     color: 'black',
+//     marginLeft: 10,
+//   },
+
+//   notificationButton: {},
+//   logoNotification: {
+//     width: 28,
+//     height: 28,
+//   },
+
+//   scrollContent: {
+//     paddingHorizontal: 30,
+//     paddingBottom: 150,
+//   },
+
+//   // Banner styles for tablet
+//   bannerContainer: {
+//     marginTop: 15,
+//     marginBottom: 20,
+//   },
+//   bannerSlide: {
+//     borderRadius: 20,
+//     height: 350,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//     marginHorizontal: 16,
+//   },
+//   bannerImage: {
+//     width: '100%',
+//     height: 280,
+//     borderRadius: 20,
+//     opacity: 1,
+//   },
+//   bannerDots: {
+//     paddingTop: 0,
+//     flexDirection: 'row',
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//   },
+//   dot: {
+//     marginTop: -25,
+//     width: 60,
+//     height: 5,
+//     backgroundColor: '#D9D9D9',
+//     marginHorizontal: 6,
+//     borderRadius: 3,
+//   },
+//   activeDot: {
+//     backgroundColor: '#A7C257',
+//     width: 60,
+//   },
+
+//   // Categories - Full screen width for tablet
+//   categoriesContainer: {
+//     paddingHorizontal: 30,
+//     marginTop: 20,
+//     marginBottom: 10,
+//   },
+//   categoriesGrid: {
+//     justifyContent: 'space-between',
+//     width: '100%',
+//   },
+//   categoryCardContainer: {
+//     marginTop: 12,
+//     alignItems: 'center',
+//     width: 160,
+//     height: 130,
+//     paddingTop: 35,
+//   },
+//   categoryCard: {
+//     backgroundColor: '#CDDF96',
+//     borderTopRightRadius: 40,
+//     borderTopLeftRadius: 40,
+//     borderBottomLeftRadius: 12,
+//     borderBottomRightRadius: 12,
+//     alignItems: 'center',
+//     justifyContent: 'center',
+//     width: 160,
+//     height: 85,
+//     position: 'relative',
+//     ...Platform.select({
+//       ios: {
+//         shadowColor: '#000',
+//         shadowOffset: { width: 0, height: 3 },
+//         shadowOpacity: 0.15,
+//         shadowRadius: 5,
+//       },
+//       android: {
+//         elevation: 5,
+//       },
+//     }),
+//   },
+//   categoryImage: {
+//     width: 85,
+//     height: 85,
+//     position: 'absolute',
+//     top: -25,
+//     zIndex: 1,
+//   },
+//   categoryText: {
+//     fontSize: 20,
+//     fontFamily: font.bold,
+//     fontWeight: Platform.OS === 'ios' ? '800' : '600',
+//     textAlign: 'center',
+//     color: '#000000',
+//     marginTop: 8,
+//     lineHeight: 18,
+//   },
+
+//   // Section headers for tablet
+//   sectionHeader: {
+//     marginLeft: 30,
+//     marginRight: 30,
+//     flexDirection: 'row',
+//     justifyContent: 'space-between',
+//     alignItems: 'center',
+//     marginBottom: 20,
+//     marginTop: 10,
+//   },
+//   sectionTitle: {
+//     fontSize: 28,
+//     fontFamily: font.semibold,
+//     fontWeight: '600',
+//     color: 'black',
+//   },
+//   viewAllContainer: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//   },
+//   viewAllText: {
+//     fontSize: 24,
+//     fontFamily: font.regular,
+//     color: '#666',
+//     fontWeight: '500',
+//   },
+//   arrowImage: {
+//     marginRight: 15,
+//     marginLeft: 8,
+//     width: 20,
+//     height: 20,
+//   },
+
+//   // New Arrival - Increased height for tablet
+//   newArrivalContainer: {
+//     marginBottom: 25,
+//   },
+//   newArrivalScrollContent: {
+//     paddingLeft: 1,
+//     paddingRight: 30,
+//   },
+//   newArrivalProductCard: {
+//     backgroundColor: 'white',
+//     borderRadius: 15,
+//     padding: 12,
+//     width: 238,
+//     height: 400,
+//     marginRight: 12,
+
+//     borderWidth: Platform.OS === 'ios' ? 0 : 0.1,
+//     position: 'relative',
+//     ...Platform.select({
+//       ios: {
+//         shadowColor: '#000',
+//         shadowOffset: { width: 0, height: 3 },
+//         shadowOpacity: 0.1,
+//         shadowRadius: 6,
+//       },
+//     }),
+//   },
+
+//   // Live Offers - Increased height for tablet
+//   liveOffersContainer: {
+//     marginBottom: 25,
+//   },
+//   liveOffersScrollContent: {
+//     paddingLeft: 1,
+//     paddingRight: 30,
+//   },
+//   liveOfferProductCard: {
+//     backgroundColor: 'white',
+//     borderRadius: 15,
+//     padding: 12,
+//     width: 233,
+//     height: 450,
+//     marginRight: 20,
+//     borderWidth: Platform.OS === 'ios' ? 0 : 0.1,
+//     position: 'relative',
+//     ...Platform.select({
+//       ios: {
+//         shadowColor: '#000',
+//         shadowOffset: { width: 0, height: 3 },
+//         shadowOpacity: 0.1,
+//         shadowRadius: 6,
+//       },
+//     }),
+//   },
+
+//   // Product card common styles for tablet
+//   productImageContainer: {
+//     alignItems: 'center',
+//     marginBottom: 15,
+//   },
+//   productImage: {
+//     width: 180,
+//     height: 200,
+//   },
+//   productName: {
+//     fontSize: 23,
+//     fontFamily: font.semibold,
+//     fontWeight: '600',
+//     color: 'black',
+//     marginBottom: 5,
+//   },
+//   productTags: {
+//     flexDirection: 'row',
+//     flexWrap: 'wrap',
+//     marginBottom: 12,
+//   },
+//   productTag: {
+//     paddingHorizontal: 10,
+//     paddingVertical: 4,
+//     borderRadius: 6,
+//     fontSize: 13,
+//     fontFamily: font.medium,
+//     fontWeight: '500',
+//     color: 'black',
+//     marginRight: 6,
+//     marginBottom: -3,
+//     borderWidth: 1,
+//     borderColor: '#e0e0e0',
+//   },
+//   packSize: {
+//     fontSize: 18,
+//     fontFamily: font.regular,
+//     color: '#000',
+//     marginBottom: 3,
+//     fontWeight: '400',
+//   },
+//   packSizeValue: {
+//     fontSize: 15,
+//     fontFamily: font.semibold,
+//     fontWeight: '600',
+//     color: 'black',
+//   },
+//   productFooter: {
+//     flexDirection: 'row',
+//     justifyContent: 'space-between',
+//     alignItems: 'center',
+//     marginTop: 'auto',
+//   },
+//   productPrice: {
+//     fontSize: 26,
+//     fontFamily: font.bold,
+//     fontWeight: '700',
+//     color: 'black',
+//   },
+
+//   // Buttons for tablet
+//   addButton: {
+//     backgroundColor: '#A7C257',
+//     width: 45,
+//     height: 45,
+//     borderRadius: 8,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//   },
+//   counterContainer: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     backgroundColor: '#D9D9D9',
+//     borderRadius: 8,
+//     paddingVertical: 4,
+//   },
+//   counterText: {
+//     fontSize: 18,
+//     fontFamily: font.bold,
+//     fontWeight: 'bold',
+//     color: '#333',
+//     marginHorizontal: 0,
+//     minWidth: 30,
+//     textAlign: 'center',
+//   },
+//   incrementButton: {
+//     backgroundColor: '#A7C257',
+//     width: 40,
+//     height: 40,
+//     borderRadius: 6,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//   },
+//   decrementButton: {
+//     backgroundColor: '#A7C257',
+//     width: 40,
+//     height: 40,
+//     borderRadius: 6,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//   },
+//   deleteButton: {
+//     backgroundColor: '#D9D9D9',
+//     width: 40,
+//     height: 40,
+//     borderRadius: 6,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//   },
+
+//   // Offer badge for tablet
+//   offerBadge: {
+//     position: 'absolute',
+//     top: 8,
+//     right: 8,
+//     backgroundColor: '#FF2E09',
+//     paddingHorizontal: 10,
+//     paddingVertical: 4,
+//     borderRadius: 10,
+//     zIndex: 1,
+//   },
+//   offerBadgeText: {
+//     color: 'white',
+//     fontSize: 14,
+//     fontFamily: font.medium,
+//     fontWeight: '500',
+//   },
+//   priceContainer: {
+//     marginBottom: 12,
+//   },
+//   wasText: {
+//     fontSize: 17,
+//     fontFamily: font.regular,
+//     color: 'black',
+//     marginBottom: 4,
+//   },
+//   originalPrice: {
+//     fontSize: 16,
+//     fontFamily: font.medium,
+//     color: 'black',
+//     fontWeight: '500',
+//     textDecorationLine: 'line-through',
+//   },
+//   nowText: {
+//     fontSize: 17,
+//     fontFamily: font.regular,
+//     color: 'black',
+//     marginBottom: -3,
+//   },
+
+//   // Product Categories - Horizontal scroll for tablet
+//   newSection: {
+//     marginTop: 30,
+//     paddingHorizontal: 0,
+//   },
+//   productCategoryScrollContent: {
+//     paddingLeft: 30,
+//     paddingRight: 30,
+//   },
+//   productCategoryItem: {
+//     alignItems: 'center',
+//     marginRight: 40,
+//     width: 180,
+//   },
+//   productCategoryImageContainer: {
+//     width: 160,
+//     height: 160,
+//     borderRadius: 75,
+//     overflow: 'hidden',
+//     marginBottom: 15,
+//     borderColor: '#D9D9D9',
+//     borderWidth: 6,
+//     ...Platform.select({
+//       ios: {
+//         shadowColor: '#000',
+//         shadowOffset: { width: 0, height: 4 },
+//         shadowOpacity: 0.15,
+//         shadowRadius: 6,
+//       },
+//       android: {
+//         elevation: 8,
+//       },
+//     }),
+//   },
+//   productCategoryImage: {
+//     width: '100%',
+//     height: '100%',
+//     resizeMode: 'cover',
+//   },
+//   productCategoryName: {
+//     fontSize: 22,
+//     fontFamily: font.semibold,
+//     fontWeight: '600',
+//     color: 'black',
+//     textAlign: 'center',
+//     marginBottom: 6,
+//   },
+//   productCategoryCount: {
+//     fontSize: 18,
+//     fontFamily: font.regular,
 //     color: '#454545',
 //     textAlign: 'center',
 //     fontWeight: '400',
@@ -1086,6 +1876,14 @@
 // });
 
 // export default Home;
+
+
+
+
+
+
+
+
 
 import React, {
   useMemo,
@@ -1105,11 +1903,13 @@ import {
   ScrollView,
   Platform,
   Dimensions,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 import LinearGradient from 'react-native-linear-gradient';
 import { useCart } from '../Context/CartContext';
+import { font } from '../Assets/fonts';
 
 import UnitedFoodLogo from '../Assets/Images/unitedFoodLogo1.svg';
 import image1 from '../Assets/Images/image1.png';
@@ -1125,8 +1925,56 @@ import PlusIcon from '../Assets/Images/PlusIcon.svg';
 import Delete from '../Assets/Images/Delete.svg';
 import Minusicon from '../Assets/Images/minusicon.svg';
 import Searchicon from '../Assets/Images/searchicon.svg';
+import {GetAllCategories} from '../api/Product-categories.js'
+import {GetNewArrivalProducts } from '../api/GetNewArrival_Products.js'
 
+import { IMAGES_URL } from '../constant/constant';
 const Home = ({ navigation }) => {
+  const [fetchedCategories, setFetchedCategories] = useState([]);
+  const [loadingCategories, setLoadingCategories] = useState(false);
+  const handleViewAll = async () => {
+    try {
+      console.log('🚀 Fetching categories...');
+      const response = await GetAllCategories();
+      console.log('✅ Categories fetched:', response?.data);
+  
+      // Navigate to Categories screen with data
+      navigation.navigate('Categories', { 
+        categories: response?.data || [] 
+      });
+    } catch (error) {
+      console.error('❌ Error fetching categories:', error);
+      Alert.alert('Error', 'Failed to fetch categories. Please try again later.');
+    }
+  };
+
+
+///////////////////
+const handleViewAllNewArrivals = async () => {
+  try {
+    console.log('🚀 Fetching new arrival products...');
+    const response = await GetNewArrivalProducts();
+    console.log('✅ New Arrival Products fetched:', response?.data);
+
+    // Navigate to Browse screen (or any screen you want)
+    navigation.navigate('Browse', {
+      newArrivals: response?.data || [],
+    });
+  } catch (error) {
+    console.error('❌ Error fetching new arrivals:', error);
+    Alert.alert('Error', 'Failed to fetch new arrival products. Please try again later.');
+  }
+};
+///////////////////////////////////
+
+
+
+
+
+
+
+
+  
   const {
     addToCart,
     incrementItem,
@@ -1148,11 +1996,24 @@ const Home = ({ navigation }) => {
 
   // Listen for orientation changes
   useEffect(() => {
-    const subscription = Dimensions.addEventListener('change', ({ window }) => {
-      setDimensions(window);
-    });
-    return () => subscription?.remove();
+    fetchCategories();
   }, []);
+  
+  const fetchCategories = async () => {
+    try {
+      setLoadingCategories(true);
+      const response = await GetAllCategories();
+      
+      if (response?.data && Array.isArray(response.data)) {
+        setFetchedCategories(response.data);
+      }
+    } catch (error) {
+      console.error('❌ Error fetching categories:', error);
+      Alert.alert('Error', 'Failed to load categories. Please try again.');
+    } finally {
+      setLoadingCategories(false);
+    }
+  };
 
   // Banner images array
   const bannerImages = useMemo(
@@ -1214,47 +2075,46 @@ const Home = ({ navigation }) => {
 
   // Memoize static data to prevent unnecessary re-renders
 
-  const newArrivalProducts = useMemo(
-    () => [
-      {
-        id: '1',
-        name: 'Colour Bright Red',
-        category: 'Cooking Ingredients',
-        subcategory: 'Balish',
-        packSize: '400g',
-        price: '£20.20',
-        image: bottle,
-      },
-      {
-        id: '2',
-        name: 'Bay Leaves',
-        category: 'Spice Bazaar',
-        subcategory: 'Balish',
-        packSize: '1kg',
-        price: '£9.49',
-        image: Bag,
-      },
-      {
-        id: '3',
-        name: 'Organic Honey',
-        category: 'Natural Foods',
-        subcategory: 'Sweeteners',
-        packSize: '500g',
-        price: '£15.99',
-        image: bottle,
-      },
-      {
-        id: '4',
-        name: 'Garam Masala',
-        category: 'Spice Bazaar',
-        subcategory: 'Spices',
-        packSize: '100g',
-        price: '£8.49',
-        image: Bag,
-      },
-    ],
-    [],
-  );
+// ✅ State for API products
+const [newArrivalProducts, setNewArrivalProducts] = useState([]);
+const [loadingNewArrivals, setLoadingNewArrivals] = useState(false);
+
+// ✅ Fetch products when component loads
+useEffect(() => {
+  fetchNewArrivalProducts();
+}, []);
+
+// ✅ Get 10 products from API
+const fetchNewArrivalProducts = async () => {
+  try {
+    setLoadingNewArrivals(true);
+    console.log('🚀 Fetching new arrival products...');
+    const response = await GetNewArrivalProducts();
+    
+    if (response?.data && Array.isArray(response.data)) {
+      // ✅ Get first 10 products and transform them
+      const transformedProducts = response.data.slice(0, 10).map((product, index) => ({
+        id: product.productID?.toString() || index.toString(),
+        name: product.productName || 'Unknown Product',
+        brand: product.brandName || 'Unknown Brand',
+        category: product.categoryName || 'N/A',
+        packSize: product.unit || 'N/A',
+        price: product.price ? `£${product.price.toFixed(2)}` : '£0.00',
+        image: product.imageName 
+          ? { uri: `${IMAGES_URL}/products/${product.imageName}` }
+          : bottle,
+      }));
+      
+      setNewArrivalProducts(transformedProducts);
+      console.log('✅ Transformed products:', transformedProducts.length);
+    }
+  } catch (error) {
+    console.error('❌ Error:', error);
+    setNewArrivalProducts([]);
+  } finally {
+    setLoadingNewArrivals(false);
+  }
+};
 
   const categories = useMemo(
     () => [
@@ -1266,45 +2126,31 @@ const Home = ({ navigation }) => {
     [],
   );
 
-  const productCategories = useMemo(
-    () => [
-      {
-        id: '1',
-        name: 'Appetizers & Sides',
-        products: 62,
-        image:
-          'https://images.unsplash.com/photo-1541014741259-de529411b96a?w=300&h=300&fit=crop',
-      },
-      {
-        id: '2',
-        name: 'Beverages',
-        products: 30,
-        image:
-          'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=300&h=300&fit=crop',
-      },
-      {
-        id: '3',
-        name: 'Dairy & Eggs',
-        products: 14,
-        image:
-          'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=300&h=300&fit=crop',
-      },
-      {
-        id: '4',
-        name: 'Desserts',
-        products: 21,
-        image:
-          'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=300&h=300&fit=crop',
-      },
-    ],
-    [],
-  );
+
+
+  const productCategories = useMemo(() => {
+    if (!fetchedCategories || fetchedCategories.length === 0) {
+      return [];
+    }
+  
+    // Get first 4 categories from API
+    return fetchedCategories
+      .slice(0, 4)
+      .map((category, index) => ({
+        id: (category.categoryId || category.id || `category-${index}`)?.toString(),
+        name: category.categoryName || category.name || 'Unknown',
+        products: category.productCount || 0,
+        image: category.imageName 
+          ? `${IMAGES_URL}/products/${category.imageName}` 
+          : 'https://via.placeholder.com/300',
+      }));
+  }, [fetchedCategories]);
 
   const liveOffers = useMemo(
     () => [
       {
         id: '3',
-        name: 'Colour Bright Red',
+        name: 'Colour Bright Redj',
         category: 'Cooking Ingredients',
         subcategory: 'Balish',
         packSize: '400g',
@@ -1393,18 +2239,24 @@ const Home = ({ navigation }) => {
     [incrementItem],
   );
 
+  // ✅ FIXED: Safe decrement that checks count before decrementing
   const handleDecrement = useCallback(
     productId => {
-      decrementItem(productId);
+      const currentCount = getItemQuantity(productId);
+      if (currentCount > 1) {
+        decrementItem(productId);
+      } else if (currentCount === 1) {
+        decrementItem(productId);
+      }
     },
-    [decrementItem],
+    [decrementItem, removeItem, getItemQuantity],
   );
 
   const handleRemove = useCallback(
     productId => {
-      removeItem(productId);
+      decrementItem(productId);
     },
-    [removeItem],
+    [decrementItem],
   );
 
   // Memoized counter button component
@@ -1420,8 +2272,7 @@ const Home = ({ navigation }) => {
             onPress={() => handleAddToCart(product)}
             activeOpacity={0.7}
           >
-            <PlusIcon width={isTablet ? 30 : 15} height={isTablet ? 30 : 15} 
-              />
+            <PlusIcon width={isTablet ? 25 : 15} height={isTablet ? 25 : 15} />
           </TouchableOpacity>
         );
       } else if (count === 1) {
@@ -1432,7 +2283,7 @@ const Home = ({ navigation }) => {
               onPress={() => handleRemove(product.id)}
               activeOpacity={0.7}
             >
-              <Delete width={isTablet ? 30 : 15} height={isTablet ? 30 : 15} />
+              <Delete width={isTablet ? 25 : 15} height={isTablet ? 25 : 15} />
             </TouchableOpacity>
             <Text style={buttonStyles.counterText}>{count}</Text>
             <TouchableOpacity
@@ -1441,8 +2292,8 @@ const Home = ({ navigation }) => {
               activeOpacity={0.7}
             >
               <PlusIcon
-                width={isTablet ? 30 : 15}
-                height={isTablet ? 30 : 15}
+                width={isTablet ? 25: 15}
+                height={isTablet ? 25: 15}
               />
             </TouchableOpacity>
           </View>
@@ -1456,8 +2307,8 @@ const Home = ({ navigation }) => {
               activeOpacity={0.7}
             >
               <Minusicon
-                width={isTablet ? 30 : 15}
-                height={isTablet ? 30 : 15}
+                width={isTablet ? 25: 15}
+                height={isTablet ? 25 : 15}
               />
             </TouchableOpacity>
             <Text style={buttonStyles.counterText}>{count}</Text>
@@ -1467,8 +2318,8 @@ const Home = ({ navigation }) => {
               activeOpacity={0.7}
             >
               <PlusIcon
-                width={isTablet ? 30 : 15}
-                height={isTablet ? 30 :15}
+                width={isTablet ? 25 : 15}
+                height={isTablet ? 25 : 15}
               />
             </TouchableOpacity>
           </View>
@@ -1489,11 +2340,21 @@ const Home = ({ navigation }) => {
   const renderCategory = useCallback(
     ({ item }) => {
       const categoryStyles = isTablet ? tabletStyles : styles;
-
+  
+      const handlePress = () => {
+        if (item.screen === 'Browse') {
+          // 👇 Call your API fetch when clicking "BROWSE & CATEGORIES"
+          handleViewAllNewArrivals();
+        } else {
+          // 👇 Default navigation for others
+          navigation.navigate(item.screen);
+        }
+      };
+  
       return (
         <TouchableOpacity
           style={categoryStyles.categoryCardContainer}
-          onPress={() => navigation.navigate(item.screen)}
+          onPress={handlePress}
           activeOpacity={0.8}
         >
           <Image source={item.img} style={categoryStyles.categoryImage} />
@@ -1503,14 +2364,15 @@ const Home = ({ navigation }) => {
         </TouchableOpacity>
       );
     },
-    [navigation, isTablet],
+    [navigation, isTablet, handleViewAll],
   );
+  
 
   // New render function for New Arrival products with tablet support
   const renderNewArrivalProduct = useCallback(
     ({ item }) => {
       const productStyles = isTablet ? tabletStyles : styles;
-
+  
       return (
         <View style={productStyles.newArrivalProductCard}>
           <TouchableOpacity
@@ -1527,15 +2389,44 @@ const Home = ({ navigation }) => {
               />
             </View>
           </TouchableOpacity>
-          <Text style={productStyles.productName}>{item.name}</Text>
+          
+          {/* ✅ Product name with truncation */}
+          <Text 
+            style={productStyles.productName}
+            numberOfLines={1}
+            ellipsizeMode="tail"
+          >
+            {item.name.length > 24 ? item.name.substring(0, 21) + '..' : item.name}
+          </Text>
+          
           <View style={productStyles.productTags}>
-            <Text style={productStyles.productTag}>{item.category}</Text>
-            <Text style={productStyles.productTag}>{item.subcategory}</Text>
-          </View>
+          <Text
+    style={productStyles.productTag}
+    numberOfLines={1}
+    ellipsizeMode="tail"
+  >
+    {item.category && item.category.length > 10
+      ? item.category.substring(0, 10) + '..'
+      : item.category}
+  </Text>
+  <Text
+    style={productStyles.productTag}
+    numberOfLines={1}
+    ellipsizeMode="tail"
+  >
+    {item.brand && item.brand.length > 10
+      ? item.brand.substring(0, 10) + '..'
+      : item.brand}
+  </Text>
+
+
+</View>
+          
           <Text style={productStyles.packSize}>
             Pack Size:{' '}
             <Text style={productStyles.packSizeValue}>{item.packSize}</Text>
           </Text>
+          
           <View style={productStyles.productFooter}>
             <Text style={productStyles.productPrice}>{item.price}</Text>
             {renderCounterButton(item)}
@@ -1551,47 +2442,71 @@ const Home = ({ navigation }) => {
       const offerStyles = isTablet ? tabletStyles : styles;
 
       return (
+      
+
         <View style={offerStyles.liveOfferProductCard}>
-          <View style={offerStyles.offerBadge}>
-            <Text style={offerStyles.offerBadgeText}>{item.offerText}</Text>
-          </View>
-          <TouchableOpacity
-            onPress={() =>
-              navigation.navigate('SingleProduct', { product: item })
-            }
-            activeOpacity={0.8}
-          >
-            <View style={offerStyles.productImageContainer}>
-              <Image
-                source={item.image}
-                style={offerStyles.productImage}
-                resizeMode="cover"
-              />
-            </View>
-          </TouchableOpacity>
-          <Text style={offerStyles.productName}>{item.name}</Text>
-          <View style={offerStyles.productTags}>
-            <Text style={offerStyles.productTag}>{item.category}</Text>
-            <Text style={offerStyles.productTag}>{item.subcategory}</Text>
-          </View>
-          <Text style={offerStyles.packSize}>
-            Pack Size:{' '}
-            <Text style={offerStyles.packSizeValue}>{item.packSize}</Text>
-          </Text>
-          <View style={offerStyles.priceContainer}>
-            <Text style={offerStyles.wasText}>
-              Was:{' '}
-              <Text style={offerStyles.originalPrice}>
-                {item.originalPrice}
-              </Text>
-            </Text>
-            <Text style={offerStyles.nowText}>Now:</Text>
-          </View>
-          <View style={offerStyles.productFooter}>
-            <Text style={offerStyles.productPrice}>{item.currentPrice}</Text>
-            {renderCounterButton(item)}
-          </View>
-        </View>
+  <View style={offerStyles.offerBadge}>
+    <Text style={offerStyles.offerBadgeText}>{item.offerText}</Text>
+  </View>
+
+  <TouchableOpacity
+    onPress={() => navigation.navigate('SingleProduct', { product: item })}
+    activeOpacity={0.8}
+  >
+    <View style={offerStyles.productImageContainer}>
+      <Image
+        source={item.image}
+        style={offerStyles.productImage}
+        resizeMode="cover"
+      />
+    </View>
+  </TouchableOpacity>
+
+  {/* ✅ Product name with horizontal scroll if longer than 21 characters */}
+  {item.name.length > 21 ? (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={true}
+      contentContainerStyle={{ flexGrow: 1 }}
+      style={{ maxWidth: 170 }}
+    >
+      <Text
+        style={[offerStyles.productName, { width: 'auto', paddingRight: 20 }]}
+        numberOfLines={1}
+      >
+        {item.name}
+      </Text>
+    </ScrollView>
+  ) : (
+    <Text style={offerStyles.productName}>{item.name}</Text>
+  )}
+
+  <View style={offerStyles.productTags}>
+    <Text style={offerStyles.productTag}>{item.category}</Text>
+    <Text style={offerStyles.productTag}>{item.subcategory}</Text>
+  </View>
+
+  <Text style={offerStyles.packSize}>
+    Pack Size:{' '}
+    <Text style={offerStyles.packSizeValue}>{item.packSize}</Text>
+  </Text>
+
+  <View style={offerStyles.priceContainer}>
+    <Text style={offerStyles.wasText}>
+      Was:{' '}
+      <Text style={offerStyles.originalPrice}>
+        {item.originalPrice}
+      </Text>
+    </Text>
+    <Text style={offerStyles.nowText}>Now:</Text>
+  </View>
+
+  <View style={offerStyles.productFooter}>
+    <Text style={offerStyles.productPrice}>{item.currentPrice}</Text>
+    {renderCounterButton(item)}
+  </View>
+</View>
+
       );
     },
     [navigation, renderCounterButton, isTablet],
@@ -1664,8 +2579,8 @@ const Home = ({ navigation }) => {
               Search
             </Text>
             <Searchicon
-              width={isTablet ? 30 : 20}
-              height={isTablet ? 30 : 20}
+              width={isTablet ? 30 : 15}
+              height={isTablet ? 30 : 15}
             />
           </TouchableOpacity>
           <TouchableOpacity
@@ -1769,23 +2684,21 @@ const Home = ({ navigation }) => {
           >
             New Arrival
           </Text>
+     
           <TouchableOpacity
-            style={
-              isTablet ? tabletStyles.viewAllContainer : styles.viewAllContainer
-            }
-            onPress={() => navigation.navigate('Browse')}
-            activeOpacity={0.7}
-          >
-            <Text
-              style={isTablet ? tabletStyles.viewAllText : styles.viewAllText}
-            >
-              View All
-            </Text>
-            <Image
-              source={arrow}
-              style={isTablet ? tabletStyles.arrowImage : styles.arrowImage}
-            />
-          </TouchableOpacity>
+  style={isTablet ? tabletStyles.viewAllContainer : styles.viewAllContainer}
+  onPress={handleViewAllNewArrivals}
+  activeOpacity={0.7}
+>
+  <Text style={isTablet ? tabletStyles.viewAllText : styles.viewAllText}>
+    View All
+  </Text>
+  <Image
+    source={arrow}
+    style={isTablet ? tabletStyles.arrowImage : styles.arrowImage}
+  />
+</TouchableOpacity>
+
         </View>
 
         {/* New Arrival Products with Horizontal Scroll */}
@@ -1825,24 +2738,18 @@ const Home = ({ navigation }) => {
               Product Categories
             </Text>
             <TouchableOpacity
-              style={
-                isTablet
-                  ? tabletStyles.viewAllContainer
-                  : styles.viewAllContainer
-              }
-              onPress={() => navigation.navigate('Categories')}
-              activeOpacity={0.7}
-            >
-              <Text
-                style={isTablet ? tabletStyles.viewAllText : styles.viewAllText}
-              >
-                View All
-              </Text>
-              <Image
-                source={arrow}
-                style={isTablet ? tabletStyles.arrowImage : styles.arrowImage}
-              />
-            </TouchableOpacity>
+  style={isTablet ? tabletStyles.viewAllContainer : styles.viewAllContainer}
+  onPress={handleViewAll}
+  activeOpacity={0.7}
+>
+  <Text style={isTablet ? tabletStyles.viewAllText : styles.viewAllText}>
+    View All
+  </Text>
+  <Image
+    source={arrow}
+    style={isTablet ? tabletStyles.arrowImage : styles.arrowImage}
+  />
+</TouchableOpacity>
           </View>
 
           {isTablet ? (
@@ -1850,7 +2757,7 @@ const Home = ({ navigation }) => {
             <FlatList
               data={productCategories}
               renderItem={renderProductCategory}
-              keyExtractor={item => `product-category-${item.id}`}
+              keyExtractor={(item, index) => item.id || `product-category-${index}`}
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={tabletStyles.productCategoryScrollContent}
@@ -1859,15 +2766,15 @@ const Home = ({ navigation }) => {
           ) : (
             // Mobile: Grid layout
             <View style={styles.productCategoryGrid}>
-              {productCategories.map(item => (
+              {productCategories.map((item, index) => (
                 <TouchableOpacity
-                  key={`product-category-${item.id}`}
+                  key={item.id || `product-category-${index}`}
                   style={styles.productCategoryItem}
                   activeOpacity={0.8}
                 >
                   <View style={styles.productCategoryImageContainer}>
                     <Image
-                      source={{ uri: item.image }}
+                     source={{ uri: item.image }}
                       style={styles.productCategoryImage}
                       loadingIndicatorSource={{
                         uri: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
@@ -1942,9 +2849,9 @@ const Home = ({ navigation }) => {
       </ScrollView>
     </SafeAreaView>
   );
-};
+}; 
 
-// MOBILE STYLES (Original - Unchanged)
+// MOBILE STYLES
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -1996,8 +2903,10 @@ const styles = StyleSheet.create({
     }),
   },
   searchPlaceholder: {
-    fontSize: 15,
-    color: '#999',
+    fontSize: 12,
+    fontFamily: font.regular,
+    color: '#717171',
+    fontWeight:400,
     marginLeft: 6,
   },
   notificationButton: {
@@ -2053,11 +2962,12 @@ const styles = StyleSheet.create({
 
   categoriesContainer: {
     paddingHorizontal: 10,
-    marginTop: 10,
+    marginTop: 7,
     maxWidth: 400,
   },
   categoriesGrid: {
     paddingRight: 10,
+    marginBottom:12
   },
   categoryCardContainer: {
     marginTop: 8,
@@ -2099,8 +3009,10 @@ const styles = StyleSheet.create({
   },
   categoryText: {
     fontSize: 10,
+    fontFamily: font.semibold,
     fontWeight: Platform.OS === 'ios' ? '800' : 'bold',
     textAlign: 'center',
+    fontWeight:600,
     color: '#000000',
     marginTop: 5,
   },
@@ -2111,9 +3023,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 15,
+    
   },
   sectionTitle: {
     fontSize: 20,
+    fontFamily: font.semibold,
     fontWeight: '600',
     color: 'black',
   },
@@ -2122,9 +3036,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   viewAllText: {
-    fontSize: 14,
-    color: '#666',
-    fontWeight: '400',
+    fontSize: 12,
+    fontFamily: font.medium,
+    color: '#7E7E7E',
+    fontWeight: '500',
   },
   arrowImage: {
     marginRight: 10,
@@ -2153,6 +3068,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 7,
     width: 183,
+
     marginBottom: 15,
     borderWidth: Platform.OS === 'ios' ? 0 : 0.1,
     marginHorizontal: 3,
@@ -2194,11 +3110,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   productImage: {
-    width: 110,
+    width: 164,
     height: 140,
+
+
   },
   productName: {
     fontSize: 16,
+    fontFamily: font.medium,
     fontWeight: '500',
     color: 'black',
     marginBottom: 5,
@@ -2213,6 +3132,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 5,
     fontSize: 10,
+    fontFamily: font.medium,
     fontWeight: '500',
     color: 'black',
     marginRight: 4,
@@ -2222,12 +3142,14 @@ const styles = StyleSheet.create({
   },
   packSize: {
     fontSize: 12,
+    fontFamily: font.regular,
     color: '#000',
     marginBottom: 10,
     fontWeight: '400',
   },
   packSizeValue: {
     fontSize: 12,
+    fontFamily: font.medium,
     fontWeight: '500',
     color: 'black',
   },
@@ -2238,7 +3160,8 @@ const styles = StyleSheet.create({
   },
   productPrice: {
     fontSize: 20,
-    fontWeight: '700',
+    fontFamily: font.semibold,
+    fontWeight: '600',
     color: 'black',
   },
   addButton: {
@@ -2258,6 +3181,7 @@ const styles = StyleSheet.create({
   },
   counterText: {
     fontSize: 14,
+    fontFamily: font.bold,
     fontWeight: 'bold',
     color: '#333',
     marginHorizontal: 2,
@@ -2301,6 +3225,7 @@ const styles = StyleSheet.create({
   offerBadgeText: {
     color: 'white',
     fontSize: 9,
+    fontFamily: font.regular,
     fontWeight: '400',
   },
   priceContainer: {
@@ -2308,22 +3233,25 @@ const styles = StyleSheet.create({
   },
   wasText: {
     fontSize: 12,
+    fontFamily: font.regular,
     color: 'black',
     marginBottom: 2,
   },
   originalPrice: {
     fontSize: 12,
+    fontFamily: font.medium,
     color: 'black',
     fontWeight: '500',
     textDecorationLine: 'line-through',
   },
   nowText: {
     fontSize: 12,
+    fontFamily: font.regular,
     color: 'black',
     marginBottom: 1,
   },
   newSection: {
-    marginTop: 20,
+    marginTop: 1,
     paddingHorizontal: 8,
   },
   productCategoryGrid: {
@@ -2364,6 +3292,7 @@ const styles = StyleSheet.create({
   },
   productCategoryName: {
     fontSize: 14,
+    fontFamily: font.medium,
     fontWeight: '500',
     color: 'black',
     textAlign: 'center',
@@ -2371,6 +3300,7 @@ const styles = StyleSheet.create({
   },
   productCategoryCount: {
     fontSize: 12,
+    fontFamily: font.regular,
     color: '#454545',
     textAlign: 'center',
     fontWeight: '400',
@@ -2378,7 +3308,7 @@ const styles = StyleSheet.create({
 });
 
 // ==========================================
-// TABLET STYLES (Separate - New)
+// TABLET STYLES
 // ==========================================
 const tabletStyles = StyleSheet.create({
   // Header styles for tablet
@@ -2429,6 +3359,7 @@ const tabletStyles = StyleSheet.create({
   },
   searchPlaceholder: {
     fontSize: 20,
+    fontFamily: font.regular,
     color: 'black',
     marginLeft: 10,
   },
@@ -2530,6 +3461,7 @@ const tabletStyles = StyleSheet.create({
   },
   categoryText: {
     fontSize: 20,
+    fontFamily: font.bold,
     fontWeight: Platform.OS === 'ios' ? '800' : '600',
     textAlign: 'center',
     color: '#000000',
@@ -2549,6 +3481,7 @@ const tabletStyles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 28,
+    fontFamily: font.semibold,
     fontWeight: '600',
     color: 'black',
   },
@@ -2558,6 +3491,7 @@ const tabletStyles = StyleSheet.create({
   },
   viewAllText: {
     fontSize: 24,
+    fontFamily: font.regular,
     color: '#666',
     fontWeight: '500',
   },
@@ -2581,7 +3515,7 @@ const tabletStyles = StyleSheet.create({
     borderRadius: 15,
     padding: 12,
     width: 238,
-    height: 400, // Increased height
+    height: 400,
     marginRight: 12,
 
     borderWidth: Platform.OS === 'ios' ? 0 : 0.1,
@@ -2609,7 +3543,7 @@ const tabletStyles = StyleSheet.create({
     borderRadius: 15,
     padding: 12,
     width: 233,
-    height: 450, // Increased height
+    height: 450,
     marginRight: 20,
     borderWidth: Platform.OS === 'ios' ? 0 : 0.1,
     position: 'relative',
@@ -2634,6 +3568,7 @@ const tabletStyles = StyleSheet.create({
   },
   productName: {
     fontSize: 23,
+    fontFamily: font.semibold,
     fontWeight: '600',
     color: 'black',
     marginBottom: 5,
@@ -2648,6 +3583,7 @@ const tabletStyles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 6,
     fontSize: 13,
+    fontFamily: font.medium,
     fontWeight: '500',
     color: 'black',
     marginRight: 6,
@@ -2657,12 +3593,14 @@ const tabletStyles = StyleSheet.create({
   },
   packSize: {
     fontSize: 18,
+    fontFamily: font.regular,
     color: '#000',
     marginBottom: 3,
     fontWeight: '400',
   },
   packSizeValue: {
     fontSize: 15,
+    fontFamily: font.semibold,
     fontWeight: '600',
     color: 'black',
   },
@@ -2674,6 +3612,7 @@ const tabletStyles = StyleSheet.create({
   },
   productPrice: {
     fontSize: 26,
+    fontFamily: font.bold,
     fontWeight: '700',
     color: 'black',
   },
@@ -2693,11 +3632,10 @@ const tabletStyles = StyleSheet.create({
     backgroundColor: '#D9D9D9',
     borderRadius: 8,
     paddingVertical: 4,
-    
-   
   },
   counterText: {
     fontSize: 18,
+    fontFamily: font.bold,
     fontWeight: 'bold',
     color: '#333',
     marginHorizontal: 0,
@@ -2743,6 +3681,7 @@ const tabletStyles = StyleSheet.create({
   offerBadgeText: {
     color: 'white',
     fontSize: 14,
+    fontFamily: font.medium,
     fontWeight: '500',
   },
   priceContainer: {
@@ -2750,17 +3689,20 @@ const tabletStyles = StyleSheet.create({
   },
   wasText: {
     fontSize: 17,
+    fontFamily: font.regular,
     color: 'black',
     marginBottom: 4,
   },
   originalPrice: {
     fontSize: 16,
+    fontFamily: font.medium,
     color: 'black',
     fontWeight: '500',
     textDecorationLine: 'line-through',
   },
   nowText: {
     fontSize: 17,
+    fontFamily: font.regular,
     color: 'black',
     marginBottom: -3,
   },
@@ -2806,6 +3748,7 @@ const tabletStyles = StyleSheet.create({
   },
   productCategoryName: {
     fontSize: 22,
+    fontFamily: font.semibold,
     fontWeight: '600',
     color: 'black',
     textAlign: 'center',
@@ -2813,6 +3756,7 @@ const tabletStyles = StyleSheet.create({
   },
   productCategoryCount: {
     fontSize: 18,
+    fontFamily: font.regular,
     color: '#454545',
     textAlign: 'center',
     fontWeight: '400',
@@ -2820,3 +3764,18 @@ const tabletStyles = StyleSheet.create({
 });
 
 export default Home;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

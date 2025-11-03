@@ -1,6 +1,7 @@
 
 
 
+// import React, { useState, useEffect } from 'react';
 // import {
 //   View,
 //   Text,
@@ -9,19 +10,31 @@
 //   TextInput,
 //   FlatList,
 //   Image,
+//   Dimensions,
 // } from 'react-native';
-// import React, { useState } from 'react';
 // import Ionicons from 'react-native-vector-icons/Ionicons';
-// import LinearGradient from 'react-native-linear-gradient'; // Add this import
+// import LinearGradient from 'react-native-linear-gradient';
 // import { useCart } from '../../Context/CartContext';
+// import { font } from '../../Assets/fonts';  // ✅ Added font import
 // import PlusIcon from '../../Assets/Images/PlusIcon.svg';
 // import Delete from '../../Assets/Images/Delete.svg';
 // import Minusicon from '../../Assets/Images/minusicon.svg';
+
 // const StockCheckList = ({navigation}) => {
 //   const [searchText, setSearchText] = useState('');
 //   const [selectedItems, setSelectedItems] = useState(new Set());
+//   const [dimensions, setDimensions] = useState(Dimensions.get('window'));
+
+//   const { width: screenWidth } = dimensions;
+//   const isTablet = screenWidth >= 768;
+
+//   useEffect(() => {
+//     const subscription = Dimensions.addEventListener('change', ({ window }) => {
+//       setDimensions(window);
+//     });
+//     return () => subscription?.remove();
+//   }, []);
   
-//   // Use Cart Context instead of local state for quantities
 //   const { addToCart, incrementItem, decrementItem, removeItem, getItemQuantity } = useCart();
 
 //   const products = [
@@ -71,7 +84,6 @@
 //     product.name.toLowerCase().includes(searchText.toLowerCase()),
 //   );
 
-//   // Updated handlers to use Cart Context
 //   const handleAddToCart = (product) => {
 //     addToCart(product);
 //   };
@@ -94,13 +106,11 @@
     
 //     if (newSelection.has(itemId)) {
 //       newSelection.delete(itemId);
-//       // Remove from cart if it was selected
 //       if (currentQuantity > 0) {
 //         handleRemove(itemId);
 //       }
 //     } else {
 //       newSelection.add(itemId);
-//       // Add to cart if not already there
 //       if (currentQuantity === 0) {
 //         const product = products.find(p => p.id === itemId);
 //         handleAddToCart(product);
@@ -114,7 +124,6 @@
 //     const newQuantity = currentQuantity + change;
     
 //     if (newQuantity <= 0) {
-//       // Remove from selection and cart
 //       const newSelection = new Set(selectedItems);
 //       newSelection.delete(itemId);
 //       setSelectedItems(newSelection);
@@ -126,34 +135,35 @@
 //     }
 //   };
 
+//   const currentStyles = isTablet ? tabletStyles : styles;
+
 //   const renderProductItem = ({ item }) => {
 //     const isSelected = selectedItems.has(item.id);
 //     const quantity = getItemQuantity(item.id);
 
 //     return (
-//       <View style={styles.productItem}>
-//         {/* Main Product Row */}
+//       <View style={currentStyles.productItem}>
 //         <TouchableOpacity
-//           style={styles.mainRow}
+//           style={currentStyles.mainRow}
 //           onPress={() => toggleSelection(item.id)}
 //           activeOpacity={0.7}
 //         >
-//           <View style={styles.productLeft}>
-//             <View style={styles.checkbox}>
+//           <View style={currentStyles.productLeft}>
+//             <View style={currentStyles.checkbox}>
 //               {isSelected ? (
-//                 <View style={styles.checkboxSelected}>
-//                   <Ionicons name="checkmark" size={15} color="#fff" />
+//                 <View style={currentStyles.checkboxSelected}>
+//                   <Ionicons name="checkmark" size={isTablet ? 20 : 15} color="#fff" />
 //                 </View>
 //               ) : (
-//                 <View style={styles.checkboxUnselected} />
+//                 <View style={currentStyles.checkboxUnselected} />
 //               )}
 //             </View>
-//             <View style={styles.productInfo}>
-//               <Text style={styles.productName}>{item.name}</Text>
-//               <View style={styles.tagsContainer}>
+//             <View style={currentStyles.productInfo}>
+//               <Text style={currentStyles.productName}>{item.name}</Text>
+//               <View style={currentStyles.tagsContainer}>
 //                 {item.tags.map((tag, index) => (
-//                   <View key={index} style={styles.tag}>
-//                     <Text style={styles.tagText}>{tag}</Text>
+//                   <View key={index} style={currentStyles.tag}>
+//                     <Text style={currentStyles.tagText}>{tag}</Text>
 //                   </View>
 //                 ))}
 //               </View>
@@ -161,49 +171,44 @@
 //           </View>
 //         </TouchableOpacity>
 
-//         {/* Expanded Section */}
 //         {isSelected && (
-//           <View style={styles.expandedSection}>
-//             <View style={styles.expandedContent}>
+//           <View style={currentStyles.expandedSection}>
+//             <View style={currentStyles.expandedContent}>
 //               <TouchableOpacity
 //                 onPress={() => navigation.navigate('SingleProduct', { product: item })}
 //               >
-//                 <Image source={{ uri: item.image }} style={styles.productImage} />
+//                 <Image source={{ uri: item.image }} style={currentStyles.productImage} />
 //               </TouchableOpacity>
-//               <View style={styles.expandedInfo}>
-//                 <Text style={styles.packSizeText}>Pack Size: {item.packSize}</Text>
-//                 <Text style={styles.expandedPrice}>{item.price}</Text>
+//               <View style={currentStyles.expandedInfo}>
+//                 <Text style={currentStyles.packSizeText}>
+//             Pack Size:{' '}
+//             <Text style={{ fontWeight: '700', color:"black" }}>{item.packSize}</Text>
+//           </Text>
+
+//                 <Text style={currentStyles.expandedPrice}>{item.price}</Text>
 //               </View>
-//               <View style={styles.counterContainer}>
+//               <View style={currentStyles.counterContainer}>
 //                 {quantity === 1 ? (
 //                   <TouchableOpacity
-//                     style={styles.deleteButton}
+//                     style={currentStyles.deleteButton}
 //                     onPress={() => updateQuantity(item.id, -1)}
 //                   >
-//                     {/* <Ionicons name="trash-outline" size={16} color="#666" /> */}
-//                     <Delete/>
+//                     <Delete width={isTablet ? 24 : 20} height={isTablet ? 24 : 20} />
 //                   </TouchableOpacity>
 //                 ) : (
 //                   <TouchableOpacity
-//                     style={styles.counterButton}
+//                     style={currentStyles.counterButton}
 //                     onPress={() => updateQuantity(item.id, -1)}
 //                   >
-//                     <Text style={styles.counterButtonText}>
-//                       {/* - */}
-                      
-// <Minusicon/>   
-//                       </Text>
+//                     <Minusicon width={isTablet ? 24 : 15} height={isTablet ? 24 : 15} />
 //                   </TouchableOpacity>
 //                 )}
-//                 <Text style={styles.counterText}>{quantity}</Text>
+//                 <Text style={currentStyles.counterText}>{quantity}</Text>
 //                 <TouchableOpacity
-//                   style={styles.counterButtonAdd}
+//                   style={currentStyles.counterButtonAdd}
 //                   onPress={() => updateQuantity(item.id, 1)}
 //                 >
-//                   <Text style={styles.counterButtonTextAdd}>
-//                     {/* + */}
-//                     <PlusIcon/>
-//                     </Text>
+//                   <PlusIcon width={isTablet ? 24 :15} height={isTablet ? 24 :15} />
 //                 </TouchableOpacity>
 //               </View>
 //             </View>
@@ -214,33 +219,33 @@
 //   };
 
 //   return (
-//     <View style={styles.container}>
-//       {/* Search Bar */}
-//       <View style={styles.searchContainer}>
-//         <View style={styles.searchBar}>
+//     <View style={currentStyles.container}>
+//       <View style={currentStyles.searchContainer}>
+//         <View style={currentStyles.searchBar}>
 //           <TextInput
-//             style={styles.searchInput}
+//             style={currentStyles.searchInput}
 //             placeholder="Search Brand"
 //             value={searchText}
 //             onChangeText={setSearchText}
-//             placeholderTextColor="#999"
+//             placeholderTextColor="#717171"
 //           />
-//           <Ionicons name="search-outline" size={20} color="#999" />
+//           <Ionicons name="search-outline" size={isTablet ? 26 : 18} color="#999" />
 //         </View>
 //       </View>
 
-//       {/* Product List */}
 //       <FlatList
 //         data={filteredProducts}
 //         renderItem={renderProductItem}
 //         keyExtractor={item => item.id}
-//         style={styles.productList}
+//         style={currentStyles.productList}
 //         showsVerticalScrollIndicator={false}
-//         contentContainerStyle={{ paddingBottom: 100, paddingHorizontal: 12 }}
+//         contentContainerStyle={{ 
+//           paddingBottom: 100, 
+//           paddingHorizontal: isTablet ? 40 : 12 
+//         }}
 //       />
 
-//       {/* View Cart Button with LinearGradient */}
-//       <View style={styles.cartButtonContainer}>
+//       <View style={currentStyles.cartButtonContainer}>
 //         <TouchableOpacity 
 //           onPress={() => {
 //             console.log('Navigating to Cart...');
@@ -253,9 +258,9 @@
 //             colors={['#455625', '#97BC51']}
 //             start={{ x: 0, y: 0 }}
 //             end={{ x: 1, y: 0 }}
-//             style={styles.cartButton}
+//             style={currentStyles.cartButton}
 //           >
-//             <Text style={styles.cartButtonText}>View Cart</Text>
+//             <Text style={currentStyles.cartButtonText}>View Cart</Text>
 //           </LinearGradient>
 //         </TouchableOpacity>
 //       </View>
@@ -263,6 +268,9 @@
 //   );
 // };
 
+// // ==========================================
+// // MOBILE STYLES
+// // ==========================================
 // const styles = StyleSheet.create({
 //   container: { flex: 1, backgroundColor: '#fff' },
 //   searchContainer: {
@@ -281,7 +289,14 @@
 //     borderWidth: 1,
 //     borderColor: '#e8e8e8',
 //   },
-//   searchInput: { flex: 1, fontSize: 14, color: '#333', paddingVertical: 0 },
+//   searchInput: { 
+//     flex: 1, 
+//     fontSize: 12, 
+//     fontWeight:400,
+//     fontFamily: font.regular,  // ✅ Added
+//     color: '#333', 
+//     paddingVertical: 0 
+//   },
 //   productList: { flex: 1, backgroundColor: '#fff' },
 //   productItem: {
 //     backgroundColor: '#FAFAFA',
@@ -322,16 +337,16 @@
 //   },
 //   productInfo: { flex: 1 },
 //   productName: {
-//     paddingLeft:25,
+//     paddingLeft: 25,
 //     fontSize: 16,
+//     fontFamily: font.medium,  // ✅ Added
 //     fontWeight: '500',
 //     color: '#000',
 //     marginBottom: 8,
 //     lineHeight: 20,
 //   },
-//   tagsContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingLeft:35, },
+//   tagsContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingLeft: 35 },
 //   tag: {
-   
 //     backgroundColor: '#f5f5f5',
 //     paddingHorizontal: 10,
 //     paddingVertical: 4,
@@ -339,7 +354,12 @@
 //     borderWidth: 1,
 //     borderColor: 'black',
 //   },
-//   tagText: { fontSize: 10, color: 'black', fontWeight: '500' },
+//   tagText: { 
+//     fontSize: 10, 
+//     fontFamily: font.medium,  // ✅ Added
+//     color: 'black', 
+//     fontWeight: '500' 
+//   },
 //   expandedSection: {
 //     paddingHorizontal: 16,
 //     paddingBottom: 12,
@@ -357,8 +377,19 @@
 //     backgroundColor: '#f0f0f0',
 //   },
 //   expandedInfo: { flex: 1, marginHorizontal: 12 },
-//   packSizeText: { fontSize: 12, color: '#666', fontWeight: '400', marginBottom: 2 },
-//   expandedPrice: { fontSize: 18, fontWeight: '600', color: '#000' },
+//   packSizeText: { 
+//     fontSize: 12, 
+//     fontFamily: font.regular,  // ✅ Added
+//     color: '#666', 
+//     fontWeight: '400', 
+//     marginBottom: 2 
+//   },
+//   expandedPrice: { 
+//     fontSize: 18, 
+//     fontFamily: font.semibold,  // ✅ Added
+//     fontWeight: '600', 
+//     color: '#000' 
+//   },
 //   counterContainer: {
 //     flexDirection: 'row',
 //     alignItems: 'center',
@@ -387,7 +418,12 @@
 //     borderWidth: 1,
 //     borderColor: '#e0e0e0',
 //   },
-//   counterButtonText: { fontSize: 16, fontWeight: '600', color: '#333' },
+//   counterButtonText: { 
+//     fontSize: 16, 
+//     fontFamily: font.semibold,  // ✅ Added
+//     fontWeight: '600', 
+//     color: '#333' 
+//   },
 //   counterButtonAdd: {
 //     backgroundColor: '#A7C257',
 //     width: 28,
@@ -396,9 +432,15 @@
 //     justifyContent: 'center',
 //     alignItems: 'center',
 //   },
-//   counterButtonTextAdd: { fontSize: 16, fontWeight: '600', color: '#fff' },
+//   counterButtonTextAdd: { 
+//     fontSize: 16, 
+//     fontFamily: font.semibold,  // ✅ Added
+//     fontWeight: '600', 
+//     color: '#fff' 
+//   },
 //   counterText: {
 //     fontSize: 16,
+//     fontFamily: font.semibold,  // ✅ Added
 //     fontWeight: '600',
 //     color: '#333',
 //     marginHorizontal: 12,
@@ -430,11 +472,225 @@
 //   cartButtonText: { 
 //     color: '#fff', 
 //     fontSize: 18, 
+//     fontFamily: font.semibold,  // ✅ Added
+//     fontWeight: '600' 
+//   },
+// });
+
+// // ==========================================
+// // TABLET STYLES
+// // ==========================================
+// const tabletStyles = StyleSheet.create({
+//   container: { flex: 1, backgroundColor: '#fff' },
+//   searchContainer: {
+//     paddingHorizontal: 60,
+//     paddingTop: 25,
+//     paddingBottom: 40,
+//     backgroundColor: '#FFFFFF',
+//   },
+//   searchBar: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     backgroundColor: '#fff',
+//     borderRadius: 14,
+//     paddingHorizontal: 18,
+//     paddingVertical: 15,
+//     borderWidth: 1,
+//     borderColor: '#e8e8e8',
+//   },
+//   searchInput: { 
+//     flex: 1, 
+//     fontSize: 22, 
+//     fontFamily: font.regular,  // ✅ Added
+//     color: '#333', 
+//     paddingVertical: 0 
+//   },
+//   productList: { flex: 1, backgroundColor: '#fff' },
+//   productItem: {
+//     backgroundColor: '#FAFAFA',
+//     borderRadius: 16,
+//     marginBottom: 20,
+//     shadowColor: '#000',
+//     shadowOffset: { width: 0, height: 2 },
+//     shadowOpacity: 0.12,
+//     shadowRadius: 4,
+//     elevation: 2,
+//   },
+//   mainRow: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     justifyContent: 'space-between',
+//     paddingHorizontal: 24,
+//     paddingVertical: 16,
+//   },
+//   productLeft: { flexDirection: 'row', alignItems: 'center', flex: 1 },
+//   checkbox: { marginRight: 20 },
+//   checkboxSelected: {
+//     width: 32,
+//     height: 32,
+//     borderRadius: 16,
+//     backgroundColor: '#A7C257',
+//     borderWidth: 2,
+//     borderColor: '#d0d0d0',
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//   },
+//   checkboxUnselected: {
+//     width: 32,
+//     height: 32,
+//     borderRadius: 16,
+//     backgroundColor: '#C3C3C3',
+//     borderWidth: 2,
+//     borderColor: '#d0d0d0',
+//   },
+//   productInfo: { flex: 1 },
+//   productName: {
+//     paddingLeft: 35,
+//     fontSize: 22,
+//     fontFamily: font.semibold,  // ✅ Added
+//     fontWeight: '600',
+//     color: '#000',
+//     marginBottom: 12,
+//     lineHeight: 28,
+//   },
+//   tagsContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingLeft: 45 },
+//   tag: {
+//     backgroundColor: '#f5f5f5',
+//     paddingHorizontal: 14,
+//     paddingVertical: 6,
+//     borderRadius: 10,
+//     borderWidth: 1,
+//     borderColor: 'black',
+//   },
+//   tagText: { 
+//     fontSize: 14, 
+//     fontFamily: font.medium,  // ✅ Added
+//     color: 'black', 
+//     fontWeight: '500' 
+//   },
+//   expandedSection: {
+//     paddingHorizontal: 24,
+//     paddingBottom: 20,
+//     paddingTop: 16,
+//   },
+//   expandedContent: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     justifyContent: 'space-between',
+//   },
+//   productImage: {
+//     width: 100,
+//     height: 100,
+//     borderRadius: 12,
+//     backgroundColor: '#f0f0f0',
+//   },
+//   expandedInfo: { flex: 1, marginHorizontal: 20 },
+//   packSizeText: { 
+//     fontSize: 16, 
+//     fontFamily: font.medium,  // ✅ Added
+//     color: '#666', 
+//     fontWeight: '500', 
+//     marginBottom: 6 
+//   },
+//   expandedPrice: { 
+//     fontSize: 26, 
+//     fontFamily: font.bold,  // ✅ Added
+//     fontWeight: '700', 
+//     color: '#000' 
+//   },
+//   counterContainer: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     backgroundColor: '#D9D9D9',
+//     borderRadius: 10,
+//     paddingHorizontal: 6,
+//     paddingVertical: 4,
+//   },
+//   counterButton: {
+//     backgroundColor: '#A7C257',
+//     width: 40,
+//     height: 40,
+//     borderRadius: 8,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//     borderWidth: 1,
+//     borderColor: '#e0e0e0',
+//   },
+//   deleteButton: {
+//     backgroundColor: '#D9D9D9',
+//     width: 40,
+//     height: 40,
+//     borderRadius: 8,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//     borderWidth: 1,
+//     borderColor: '#e0e0e0',
+//   },
+//   counterButtonText: { 
+//     fontSize: 20, 
+//     fontFamily: font.semibold,  // ✅ Added
+//     fontWeight: '600', 
+//     color: '#333' 
+//   },
+//   counterButtonAdd: {
+//     backgroundColor: '#A7C257',
+//     width: 40,
+//     height: 40,
+//     borderRadius: 8,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//   },
+//   counterButtonTextAdd: { 
+//     fontSize: 20, 
+//     fontFamily: font.semibold,  // ✅ Added
+//     fontWeight: '600', 
+//     color: '#fff' 
+//   },
+//   counterText: {
+//     fontSize: 22,
+//     fontFamily: font.bold,  // ✅ Added
+//     fontWeight: '700',
+//     color: '#333',
+//     marginHorizontal: 16,
+//     minWidth: 30,
+//     textAlign: 'center',
+//   },
+//   cartButtonContainer: {
+//     position: 'absolute',
+//     bottom: 0,
+//     left: 0,
+//     right: 0,
+//     paddingHorizontal: 40,
+//     paddingTop: 20,
+//     paddingBottom: 30,
+//     borderTopWidth: 1,
+//     borderTopColor: '#f0f0f0',
+//     backgroundColor: '#fff',
+//   },
+//   cartButton: {
+//     paddingVertical: 18,
+//     borderRadius: 12,
+//     alignItems: 'center',
+//     justifyContent: 'center',
+//     elevation: 3,
+//     shadowColor: '#000',
+//     shadowOffset: { width: 0, height: 3 },
+//     shadowOpacity: 0.15,
+//     shadowRadius: 6,
+//   },
+//   cartButtonText: { 
+//     color: '#fff', 
+//     fontSize: 22, 
+//     fontFamily: font.semibold,  // ✅ Added
 //     fontWeight: '600' 
 //   },
 // });
 
 // export default StockCheckList;
+
+
+
+
 
 import React, { useState, useEffect } from 'react';
 import {
@@ -450,6 +706,7 @@ import {
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import LinearGradient from 'react-native-linear-gradient';
 import { useCart } from '../../Context/CartContext';
+import { font } from '../../Assets/fonts';  // ✅ Added font import
 import PlusIcon from '../../Assets/Images/PlusIcon.svg';
 import Delete from '../../Assets/Images/Delete.svg';
 import Minusicon from '../../Assets/Images/minusicon.svg';
@@ -531,7 +788,7 @@ const StockCheckList = ({navigation}) => {
   };
 
   const handleRemove = (productId) => {
-    removeItem(productId);
+    decrementItem(productId);
   };
 
   const toggleSelection = itemId => {
@@ -614,7 +871,11 @@ const StockCheckList = ({navigation}) => {
                 <Image source={{ uri: item.image }} style={currentStyles.productImage} />
               </TouchableOpacity>
               <View style={currentStyles.expandedInfo}>
-                <Text style={currentStyles.packSizeText}>Pack Size: {item.packSize}</Text>
+                <Text style={currentStyles.packSizeText}>
+            Pack Size:{' '}
+            <Text style={{ fontWeight: '700', color:"black" }}>{item.packSize}</Text>
+          </Text>
+
                 <Text style={currentStyles.expandedPrice}>{item.price}</Text>
               </View>
               <View style={currentStyles.counterContainer}>
@@ -630,7 +891,7 @@ const StockCheckList = ({navigation}) => {
                     style={currentStyles.counterButton}
                     onPress={() => updateQuantity(item.id, -1)}
                   >
-                    <Minusicon width={isTablet ? 24 : 15} height={isTablet ? 24 : 15} />
+                    <Minusicon width={isTablet ? 25 : 15} height={isTablet ? 25 : 15} />
                   </TouchableOpacity>
                 )}
                 <Text style={currentStyles.counterText}>{quantity}</Text>
@@ -638,7 +899,7 @@ const StockCheckList = ({navigation}) => {
                   style={currentStyles.counterButtonAdd}
                   onPress={() => updateQuantity(item.id, 1)}
                 >
-                  <PlusIcon width={isTablet ? 24 :15} height={isTablet ? 24 :15} />
+                  <PlusIcon width={isTablet ? 25 :15} height={isTablet ? 25 :15} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -657,9 +918,9 @@ const StockCheckList = ({navigation}) => {
             placeholder="Search Brand"
             value={searchText}
             onChangeText={setSearchText}
-            placeholderTextColor="#999"
+            placeholderTextColor="#717171"
           />
-          <Ionicons name="search-outline" size={isTablet ? 26 : 20} color="#999" />
+          <Ionicons name="search-outline" size={isTablet ? 26 : 18} color="#999" />
         </View>
       </View>
 
@@ -699,7 +960,7 @@ const StockCheckList = ({navigation}) => {
 };
 
 // ==========================================
-// MOBILE STYLES (Original - Unchanged)
+// MOBILE STYLES
 // ==========================================
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
@@ -719,7 +980,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#e8e8e8',
   },
-  searchInput: { flex: 1, fontSize: 14, color: '#333', paddingVertical: 0 },
+  searchInput: { 
+    flex: 1, 
+    fontSize: 12, 
+    fontWeight:400,
+    fontFamily: font.regular,  // ✅ Added
+    color: '#333', 
+    paddingVertical: 0 
+  },
   productList: { flex: 1, backgroundColor: '#fff' },
   productItem: {
     backgroundColor: '#FAFAFA',
@@ -762,6 +1030,7 @@ const styles = StyleSheet.create({
   productName: {
     paddingLeft: 25,
     fontSize: 16,
+    fontFamily: font.medium,  // ✅ Added
     fontWeight: '500',
     color: '#000',
     marginBottom: 8,
@@ -776,7 +1045,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'black',
   },
-  tagText: { fontSize: 10, color: 'black', fontWeight: '500' },
+  tagText: { 
+    fontSize: 10, 
+    fontFamily: font.medium,  // ✅ Added
+    color: 'black', 
+    fontWeight: '500' 
+  },
   expandedSection: {
     paddingHorizontal: 16,
     paddingBottom: 12,
@@ -794,8 +1068,19 @@ const styles = StyleSheet.create({
     backgroundColor: '#f0f0f0',
   },
   expandedInfo: { flex: 1, marginHorizontal: 12 },
-  packSizeText: { fontSize: 12, color: '#666', fontWeight: '400', marginBottom: 2 },
-  expandedPrice: { fontSize: 18, fontWeight: '600', color: '#000' },
+  packSizeText: { 
+    fontSize: 12, 
+    fontFamily: font.regular,  // ✅ Added
+    color: '#666', 
+    fontWeight: '400', 
+    marginBottom: 2 
+  },
+  expandedPrice: { 
+    fontSize: 18, 
+    fontFamily: font.semibold,  // ✅ Added
+    fontWeight: '600', 
+    color: '#000' 
+  },
   counterContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -824,7 +1109,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#e0e0e0',
   },
-  counterButtonText: { fontSize: 16, fontWeight: '600', color: '#333' },
+  counterButtonText: { 
+    fontSize: 16, 
+    fontFamily: font.semibold,  // ✅ Added
+    fontWeight: '600', 
+    color: '#333' 
+  },
   counterButtonAdd: {
     backgroundColor: '#A7C257',
     width: 28,
@@ -833,9 +1123,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  counterButtonTextAdd: { fontSize: 16, fontWeight: '600', color: '#fff' },
+  counterButtonTextAdd: { 
+    fontSize: 16, 
+    fontFamily: font.semibold,  // ✅ Added
+    fontWeight: '600', 
+    color: '#fff' 
+  },
   counterText: {
     fontSize: 16,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     color: '#333',
     marginHorizontal: 12,
@@ -867,12 +1163,13 @@ const styles = StyleSheet.create({
   cartButtonText: { 
     color: '#fff', 
     fontSize: 18, 
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600' 
   },
 });
 
 // ==========================================
-// TABLET STYLES (Separate - New)
+// TABLET STYLES
 // ==========================================
 const tabletStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
@@ -892,7 +1189,13 @@ const tabletStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#e8e8e8',
   },
-  searchInput: { flex: 1, fontSize: 22, color: '#333', paddingVertical: 0 },
+  searchInput: { 
+    flex: 1, 
+    fontSize: 22, 
+    fontFamily: font.regular,  // ✅ Added
+    color: '#333', 
+    paddingVertical: 0 
+  },
   productList: { flex: 1, backgroundColor: '#fff' },
   productItem: {
     backgroundColor: '#FAFAFA',
@@ -935,6 +1238,7 @@ const tabletStyles = StyleSheet.create({
   productName: {
     paddingLeft: 35,
     fontSize: 22,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     color: '#000',
     marginBottom: 12,
@@ -949,7 +1253,12 @@ const tabletStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'black',
   },
-  tagText: { fontSize: 14, color: 'black', fontWeight: '500' },
+  tagText: { 
+    fontSize: 14, 
+    fontFamily: font.medium,  // ✅ Added
+    color: 'black', 
+    fontWeight: '500' 
+  },
   expandedSection: {
     paddingHorizontal: 24,
     paddingBottom: 20,
@@ -967,8 +1276,19 @@ const tabletStyles = StyleSheet.create({
     backgroundColor: '#f0f0f0',
   },
   expandedInfo: { flex: 1, marginHorizontal: 20 },
-  packSizeText: { fontSize: 16, color: '#666', fontWeight: '500', marginBottom: 6 },
-  expandedPrice: { fontSize: 26, fontWeight: '700', color: '#000' },
+  packSizeText: { 
+    fontSize: 16, 
+    fontFamily: font.medium,  // ✅ Added
+    color: '#666', 
+    fontWeight: '500', 
+    marginBottom: 6 
+  },
+  expandedPrice: { 
+    fontSize: 26, 
+    fontFamily: font.bold,  // ✅ Added
+    fontWeight: '700', 
+    color: '#000' 
+  },
   counterContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -997,7 +1317,12 @@ const tabletStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#e0e0e0',
   },
-  counterButtonText: { fontSize: 20, fontWeight: '600', color: '#333' },
+  counterButtonText: { 
+    fontSize: 20, 
+    fontFamily: font.semibold,  // ✅ Added
+    fontWeight: '600', 
+    color: '#333' 
+  },
   counterButtonAdd: {
     backgroundColor: '#A7C257',
     width: 40,
@@ -1006,9 +1331,15 @@ const tabletStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  counterButtonTextAdd: { fontSize: 20, fontWeight: '600', color: '#fff' },
+  counterButtonTextAdd: { 
+    fontSize: 20, 
+    fontFamily: font.semibold,  // ✅ Added
+    fontWeight: '600', 
+    color: '#fff' 
+  },
   counterText: {
     fontSize: 22,
+    fontFamily: font.bold,  // ✅ Added
     fontWeight: '700',
     color: '#333',
     marginHorizontal: 16,
@@ -1041,6 +1372,7 @@ const tabletStyles = StyleSheet.create({
   cartButtonText: { 
     color: '#fff', 
     fontSize: 22, 
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600' 
   },
 });

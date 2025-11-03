@@ -34,6 +34,8 @@ import Notifications from '../Screens/SubScreens/Notifications.jsx'
 import Changepassword from '../Screens/SubScreens/Changepassword.jsx';
 import Resetpassword from '../Screens/SubScreens/Resetpassword.jsx';
 import Thanks from '../Screens/SubScreens/Thanks.jsx';
+import OTPVerification from '../Screens/SubScreens/OTPVerification.jsx';
+import Verifyanddelete from '../Screens/SubScreens/Verifyanddelete.jsx'
 // import StockCheckList from '../Screens/SubScreens/StockCheckList.jsx';
 
 export const StackNavigation = () => {
@@ -191,7 +193,30 @@ export const StackNavigation = () => {
             headerTitleAlign: 'center',
           }}
         />
+           <Stack.Screen
+          name="OTPVerification"
+          component={OTPVerification}
+          options={{
+            headerShown: true,
+            title: 'Two -Factor Authentication',
+            headerStyle: { backgroundColor: '#fff' },
+            headerTintColor: '#000',
+            headerTitleAlign: 'center',
+          }}
+        />
 
+
+<Stack.Screen
+          name="Verifyanddelete"
+          component={Verifyanddelete}
+          options={{
+            headerShown: true,
+            title: 'Two-Factor Authentication',
+            headerStyle: { backgroundColor: '#fff' },
+            headerTintColor: '#000',
+            headerTitleAlign: 'center',
+          }}
+        />
         <Stack.Screen name="BottomTabs" component={BottomNavigation} />
       </Stack.Navigator>
     </NavigationContainer>

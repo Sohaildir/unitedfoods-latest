@@ -1,7 +1,10 @@
 
 
 
-// import React, { useState } from 'react';
+
+
+
+// import React, { useState, useEffect } from 'react';
 // import {
 //   View,
 //   Text,
@@ -14,26 +17,31 @@
 // } from 'react-native';
 // import LinearGradient from 'react-native-linear-gradient';
 // import Icon from 'react-native-vector-icons/Ionicons';
-// import { useCart } from '../Context/CartContext'; // Import the cart hook
-// import { useFavorites } from '../Context/FavoritesContext'; // Import the favorites hook
+// import { useCart } from '../Context/CartContext';
+// import { useFavorites } from '../Context/FavoritesContext';
+// import { font } from '../Assets/fonts';  // ✅ Added font import
 // import PlusIcon from '../Assets/Images/PlusIcon.svg';
 // import Delete from '../Assets/Images/Delete.svg';
 // import Minusicon from '../Assets/Images/minusicon.svg';
 // import Shoppingcart from '../Assets/Images/shoppingcart.svg';
 
-// const { width, height } = Dimensions.get('window');
-
 // const SingleProduct = ({ route, navigation }) => {
-//   // Get cart functions from context
 //   const { addToCart, incrementItem, decrementItem, removeItem, getItemQuantity } = useCart();
-  
-//   // Get favorites functions from context
 //   const { toggleFavorite, isFavorite } = useFavorites();
-  
-//   // Fixed: Proper fallback data structure
+//   const [dimensions, setDimensions] = useState(Dimensions.get('window'));
+
+//   const { width: screenWidth, height: screenHeight } = dimensions;
+//   const isTablet = screenWidth >= 768;
+
+//   useEffect(() => {
+//     const subscription = Dimensions.addEventListener('change', ({ window }) => {
+//       setDimensions(window);
+//     });
+//     return () => subscription?.remove();
+//   }, []);
+
 //   const { product } = route.params || {};
   
-//   // Default product data if none provided - Updated with category, subcategory, origin
 //   const defaultProduct = {
 //     id: '1',
 //     name: 'Buns Seeded',
@@ -49,16 +57,11 @@
 //   };
 
 //   const currentProduct = product || defaultProduct;
-  
-//   // Check if current product is in favorites using context
 //   const isProductFavorite = isFavorite(currentProduct.id);
-  
-//   // Get current quantity of this item in cart
 //   const currentQuantity = getItemQuantity(currentProduct.id);
 
 //   const handleAddToCart = () => {
 //     try {
-//       // Add the product to cart using context
 //       addToCart(currentProduct);
 //       console.log('Item added to cart:', currentProduct.name);
 //     } catch (error) {
@@ -78,11 +81,9 @@
 //   const handleDecrement = () => {
 //     try {
 //       if (currentQuantity === 1) {
-//         // Remove item completely when quantity is 1
 //         removeItem(currentProduct.id);
 //         console.log('Item removed from cart:', currentProduct.name);
 //       } else {
-//         // Decrease quantity
 //         decrementItem(currentProduct.id);
 //         console.log('Item decremented:', currentProduct.name);
 //       }
@@ -101,12 +102,10 @@
 
 //   const handleShare = () => {
 //     console.log('Share pressed for:', currentProduct.name);
-//     // Add your share logic here
 //   };
 
 //   const handleToggleFavorite = () => {
 //     try {
-//       // Toggle favorite using context
 //       toggleFavorite(currentProduct);
 //       const action = isProductFavorite ? 'removed from' : 'added to';
 //       console.log(`${currentProduct.name} ${action} favorites`);
@@ -115,7 +114,6 @@
 //     }
 //   };
 
-//   // Fixed: Proper image source handling
 //   const getImageSource = () => {
 //     if (typeof currentProduct.image === 'string') {
 //       return { uri: currentProduct.image };
@@ -123,138 +121,111 @@
 //     return currentProduct.image;
 //   };
 
+//   const currentStyles = isTablet ? tabletStyles : styles;
+//   const iconSize = isTablet ? 32 : 24;
+//   const svgSize = isTablet ? 28 : 20;
+
 //   return (
-//     <ScrollView style={styles.scrollContainer}>
-//       <View style={styles.container}>
+//     <ScrollView style={currentStyles.scrollContainer}>
+//       <View style={currentStyles.container}>
 //         <StatusBar barStyle="dark-content" backgroundColor="white" />
 
-//         {/* Header Section with Image */}
-//         <View style={styles.imageSection}>
-//           {/* Header Icons */}
-//           <View style={styles.headerIcons}>
-//             <TouchableOpacity style={styles.iconButton} onPress={handleToggleFavorite}>
+//         <View style={currentStyles.imageSection}>
+//           <View style={currentStyles.headerIcons}>
+//             <TouchableOpacity style={currentStyles.iconButton} onPress={handleToggleFavorite}>
 //               <Icon 
 //                 name={isProductFavorite ? "heart" : "heart-outline"} 
-//                 size={24} 
+//                 size={iconSize} 
 //                 color={isProductFavorite ? "#FF6B6B" : "#333"} 
 //               />
 //             </TouchableOpacity>
 
-//             <TouchableOpacity style={styles.iconButton} onPress={handleShare}>
-//               <Icon name="share-social-outline" size={24} color="#333" />
+//             <TouchableOpacity style={currentStyles.iconButton} onPress={handleShare}>
+//               <Icon name="share-social-outline" size={iconSize} color="#333" />
 //             </TouchableOpacity>
 //           </View>
 
-//           {/* Product Image */}
-//           <View style={styles.productImageContainer}>
+//           <View style={currentStyles.productImageContainer}>
 //             <Image
 //               source={getImageSource()}
-//               style={styles.productImage}
+//               style={currentStyles.productImage}
 //               resizeMode="contain"
 //               onError={(error) => console.log('Image loading error:', error)}
 //             />
 //           </View>
 //         </View>
 
-//         {/* Product Details Modal */}
-//         <View style={styles.detailsModal}>
-//           {/* Close Button */}
-//           <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
-//             <Icon name="close" size={24} color="#666" />
+//         <View style={currentStyles.detailsModal}>
+//           <TouchableOpacity style={currentStyles.closeButton} onPress={handleClose}>
+//             <Icon name="close" size={iconSize} color="#666" />
 //           </TouchableOpacity>
 
-//           <View style={styles.content}>
-//             {/* Product Name */}
-//             <Text style={styles.productName}>{currentProduct.name}</Text>
+//           <View style={currentStyles.content}>
+//             <Text style={currentStyles.productName}>{currentProduct.name}</Text>
 
-//             {/* Short Description */}
 //             {currentProduct.description && (
-//               <Text style={styles.shortDescription}>
+//               <Text style={currentStyles.shortDescription}>
 //                 {currentProduct.description}
 //               </Text>
 //             )}
 
-//             {/* Product Tags - Category, Subcategory, Origin */}
-//             {/* <View style={styles.productTags}>
-//               {currentProduct.category && (
-//                 <Text style={styles.productTag}>{currentProduct.category}</Text>
-//               )}
-//               {currentProduct.subcategory && (
-//                 <Text style={styles.productTag}>{currentProduct.subcategory}</Text>
-//               )}
-//               {currentProduct.origin && (
-//                 <Text style={styles.productTag}>{currentProduct.origin}</Text>
-//               )}
-//             </View> */}
-
-//             {/* Product Details */}
-//             <View style={styles.detailsContainer}>
+//             <View style={currentStyles.detailsContainer}>
 //               {currentProduct.brand && (
-//                 <View style={styles.detailRow}>
-//                   <Text style={styles.detailLabel}>Brand Name:</Text>
-//                   <Text style={styles.detailValue}>{currentProduct.brand}</Text>
-               
+//                 <View style={currentStyles.detailRow}>
+//                   <Text style={currentStyles.detailLabel}>Brand Name:</Text>
+//                   <Text style={currentStyles.detailValue}>{currentProduct.brand}</Text>
 //                 </View>
 //               )}
 
 //               {currentProduct.packSize && (
-//                 <View style={styles.detailRow}>
-//                   <Text style={styles.detailLabel}>Pack Size:</Text>
-//                   <Text style={styles.detailValue}>{currentProduct.packSize}</Text>
+//                 <View style={currentStyles.detailRow}>
+//                   <Text style={currentStyles.detailLabel}>Pack Size:</Text>
+//                   <Text style={currentStyles.detailValue}>{currentProduct.packSize}</Text>
 //                 </View>
 //               )}
 //             </View>
 
-//             {/* Price */}
-//             <Text style={styles.price}>{currentProduct.price}</Text>
+//             <Text style={currentStyles.price}>{currentProduct.price}</Text>
 
-//             {/* Add to Cart Button with Counter */}
 //             {currentQuantity === 0 ? (
-//               // Show "Add to Cart" button when quantity is 0
 //               <TouchableOpacity onPress={handleAddToCart} style={{ marginBottom: 12 }}>
 //                 <LinearGradient
 //                   colors={['#455625', '#97BC51']}
 //                   start={{ x: 0, y: 0 }}
 //                   end={{ x: 1, y: 0 }}
-//                   style={styles.addToCartButton}
+//                   style={currentStyles.addToCartButton}
 //                 >
-//                   <Text style={styles.addToCartText}>Add to Cart</Text>
-//                   <Shoppingcart/>
+//                   <Text style={currentStyles.addToCartText}>Add to Cart</Text>
+//                   <Shoppingcart width={svgSize} height={svgSize} />
 //                 </LinearGradient>
 //               </TouchableOpacity>
 //             ) : (
-//               // Show counter when quantity > 0
-//               <View style={styles.counterContainer}>
+//               <View style={currentStyles.counterContainer}>
 //                 <TouchableOpacity 
 //                   onPress={handleDecrement}
-//                   style={currentQuantity === 1 ? styles.counterButtonDelete : styles.counterButton}
+//                   style={currentQuantity === 1 ? currentStyles.counterButtonDelete : currentStyles.counterButton}
 //                 >
 //                   {currentQuantity === 1 ? (
-//                     <Delete/>
+//                     <Delete width={svgSize} height={svgSize} />
 //                   ) : (
-//                     <Text style={styles.counterButtonText}>
-//                      <Minusicon/> 
-//                       </Text>
+//                     <Minusicon width={svgSize} height={svgSize} />
 //                   )}
 //                 </TouchableOpacity>
                 
-//                 <Text style={styles.counterText}>{currentQuantity}</Text>
+//                 <Text style={currentStyles.counterText}>{currentQuantity}</Text>
                 
 //                 <TouchableOpacity 
 //                   onPress={handleIncrement}
-//                   style={styles.counterButtonAdd}
+//                   style={currentStyles.counterButtonAdd}
 //                 >
-//                   <Text style={styles.counterButtonTextAdd}>
-//                   <PlusIcon/>
-//                     </Text>
+//                   <PlusIcon width={svgSize} height={svgSize} />
 //                 </TouchableOpacity>
 //               </View>
 //             )}
 
-//             {/* Description Section */}
-//             <View style={styles.descriptionSection}>
-//               <Text style={styles.descriptionTitle}>Description</Text>
-//               <Text style={styles.descriptionText}>
+//             <View style={currentStyles.descriptionSection}>
+//               <Text style={currentStyles.descriptionTitle}>Description</Text>
+//               <Text style={currentStyles.descriptionText}>
 //                 {currentProduct.extendedDescription || 'A fully baked, fully sliced white burger bun, approximately 5 inches in diameter, topped with sesame seeds. 48 buns per box. The perfect fast food bun for quick serve restaurants, fast food outlets, takeaway, and burger vans.'}
 //               </Text>
 //             </View>
@@ -265,6 +236,9 @@
 //   );
 // };
 
+// // ==========================================
+// // MOBILE STYLES
+// // ==========================================
 // const styles = StyleSheet.create({
 //   scrollContainer: {
 //     flex: 1,
@@ -275,7 +249,7 @@
 //     backgroundColor: '#F5F5F5',
 //   },
 //   imageSection: {
-//     height: height * 0.35,
+//     height: Dimensions.get('window').height * 0.35,
 //     backgroundColor: '#F5F5F5',
 //     position: 'relative',
 //   },
@@ -309,8 +283,8 @@
 //     paddingHorizontal: 40,
 //   },
 //   productImage: {
-//     width: width * 0.7,
-//     height: height * 0.23,
+//     width: Dimensions.get('window').width * 0.7,
+//     height: Dimensions.get('window').height * 0.23,
 //   },
 //   detailsModal: {
 //     flex: 1,
@@ -320,7 +294,7 @@
 //     marginTop: -20,
 //     position: 'relative',
 //     paddingTop: 15,
-//     minHeight: height * 0.65,
+//     minHeight: Dimensions.get('window').height * 0.65,
 //   },
 //   closeButton: {
 //     position: 'absolute',
@@ -341,19 +315,20 @@
 //     paddingBottom: 20,
 //   },
 //   productName: {
-//     fontSize: 20,
-//     fontWeight: 'bold',
-//     color: '#333',
+//     fontSize: 24,
+//     fontFamily: font.medium,  // ✅ Added
+//     fontWeight: '500',
+//     color: 'black',
 //     marginBottom: 8,
 //     marginTop: 8,
 //   },
 //   shortDescription: {
 //     fontSize: 14,
+//     fontFamily: font.regular,  // ✅ Added
 //     color: '#666',
 //     lineHeight: 20,
 //     marginBottom: 12,
 //   },
-//   // Product Tags Styles (matching Home and Browse pages)
 //   productTags: {
 //     flexDirection: 'row',
 //     flexWrap: 'wrap',
@@ -363,6 +338,7 @@
 //     paddingHorizontal: 8,
 //     borderRadius: 6,
 //     fontSize: 12,
+//     fontFamily: font.medium,  // ✅ Added
 //     fontWeight: '500',
 //     color: '#333',
 //     marginRight: 6,
@@ -380,20 +356,24 @@
 //     alignItems: 'flex-start',
 //   },
 //   detailLabel: {
-//     fontSize: 14,
-//     fontWeight: '600',
-//     color: '#333',
+//     fontSize: 16,
+//     fontFamily: font.medium,  // ✅ Added
+//     fontWeight: '500',
+//     color: 'black',
 //     width: 90,
 //   },
 //   detailValue: {
 //     fontSize: 14,
-//     color: '#333',
+//     fontWeight:400,
+//     fontFamily: font.regular,  // ✅ Added
+//     color: 'black',
 //     flex: 1,
 //   },
 //   price: {
-//     fontSize: 26,
-//     fontWeight: 'bold',
-//     color: '#333',
+//     fontSize: 28,
+//     fontFamily: font.semibold,  // ✅ Added
+//     fontWeight: '600',
+//     color: 'black',
 //     marginBottom: 16,
 //     marginTop: 4,
 //   },
@@ -407,11 +387,11 @@
 //   },
 //   addToCartText: {
 //     color: 'white',
-//     fontSize: 16,
+//     fontSize: 18,
+//     fontFamily: font.semibold,  // ✅ Added
 //     fontWeight: '600',
 //     marginRight: 8,
 //   },
-//   // Counter styles - keeping from original functionality
 //   counterContainer: {
 //     flexDirection: 'row',
 //     alignItems: 'center',
@@ -452,16 +432,19 @@
 //   },
 //   counterButtonText: {
 //     fontSize: 18,
+//     fontFamily: font.semibold,  // ✅ Added
 //     fontWeight: '600',
 //     color: '#333',
 //   },
 //   counterButtonTextAdd: {
 //     fontSize: 18,
+//     fontFamily: font.semibold,  // ✅ Added
 //     fontWeight: '600',
 //     color: '#455625',
 //   },
 //   counterText: {
 //     fontSize: 16,
+//     fontFamily: font.semibold,  // ✅ Added
 //     fontWeight: '600',
 //     color: '#333',
 //     marginHorizontal: 16,
@@ -476,18 +459,270 @@
 //   },
 //   descriptionTitle: {
 //     fontSize: 16,
-//     fontWeight: 'bold',
-//     color: '#333',
-//     marginBottom: 8,
+//     fontFamily: font.medium,  // ✅ Added
+//     fontWeight: '500',
+//     color: 'black',
+//     marginBottom: 6,
 //   },
 //   descriptionText: {
 //     fontSize: 14,
-//     color: '#666',
+//     fontWeight:400,
+//     fontFamily: font.regular,  // ✅ Added
+//     color: 'black',
 //     lineHeight: 20,
 //   },
 // });
 
+// // ==========================================
+// // TABLET STYLES
+// // ==========================================
+// const tabletStyles = StyleSheet.create({
+//   scrollContainer: {
+//     flex: 1,
+//     backgroundColor: '#F5F5F5',
+//   },
+//   container: {
+//     flex: 1,
+//     backgroundColor: '#F5F5F5',
+//     maxWidth: 1200,
+//     alignSelf: 'center',
+//     width: '100%',
+//   },
+//   imageSection: {
+//     height: 400,
+//     backgroundColor: '#F5F5F5',
+//     position: 'relative',
+//   },
+//   headerIcons: {
+//     position: 'absolute',
+//     top: 60,
+//     left: 0,
+//     right: 0,
+//     flexDirection: 'row',
+//     justifyContent: 'space-between',
+//     paddingHorizontal: 40,
+//     zIndex: 2,
+//   },
+//   iconButton: {
+//     width: 56,
+//     height: 56,
+//     borderRadius: 16,
+//     backgroundColor: '#FFFFFF',
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//     shadowColor: '#000',
+//     shadowOffset: { width: 0, height: 3 },
+//     shadowOpacity: 0.15,
+//     shadowRadius: 6,
+//     elevation: 4,
+//   },
+//   productImageContainer: {
+//     flex: 1,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//     paddingHorizontal: 80,
+//   },
+//   productImage: {
+//     width: 550,
+//     height: 350,
+//   },
+//   detailsModal: {
+//     flex: 1,
+//     backgroundColor: 'white',
+//     borderTopLeftRadius: 32,
+//     borderTopRightRadius: 32,
+//     marginTop:60,
+//     position: 'relative',
+//     paddingTop: 24,
+//     minHeight: 600,
+//   },
+//   closeButton: {
+//     position: 'absolute',
+//     top: 20,
+//     right: 40,
+//     width: 70,
+//     height: 70,
+//     borderRadius: 24,
+//     backgroundColor: '#F5F5F5',
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//     zIndex: 1,
+//   },
+//   content: {
+//     flex: 1,
+//     paddingHorizontal: 40,
+//     paddingTop: 10,
+//     paddingBottom: 40,
+//   },
+//   productName: {
+//     fontSize: 32,
+//     fontFamily: font.bold,  // ✅ Added
+//     fontWeight: 'bold',
+//     color: '#333',
+//     marginBottom: 12,
+//     marginTop: 12,
+//   },
+//   shortDescription: {
+//     fontSize: 20,
+//     fontFamily: font.regular,  // ✅ Added
+//     color: '#666',
+//     lineHeight: 28,
+//     marginBottom: 20,
+//   },
+//   productTags: {
+//     flexDirection: 'row',
+//     flexWrap: 'wrap',
+//     marginBottom: 24,
+//   },
+//   productTag: {
+//     paddingHorizontal: 14,
+//     paddingVertical: 6,
+//     borderRadius: 8,
+//     fontSize: 16,
+//     fontFamily: font.medium,  // ✅ Added
+//     fontWeight: '500',
+//     color: '#333',
+//     marginRight: 10,
+//     marginBottom: 8,
+//     borderWidth: 1,
+//     borderColor: '#e0e0e0',
+//     backgroundColor: 'white',
+//   },
+//   detailsContainer: {
+//     marginBottom: 20,
+//   },
+//   detailRow: {
+//     flexDirection: 'row',
+//     marginBottom: 12,
+//     alignItems: 'flex-start',
+//   },
+//   detailLabel: {
+//     fontSize: 20,
+//     fontFamily: font.bold,  // ✅ Added
+//     fontWeight: '700',
+//     color: '#333',
+//     width: 140,
+//   },
+//   detailValue: {
+//     fontSize: 20,
+//     fontFamily: font.regular,  // ✅ Added
+//     color: '#333',
+//     flex: 1,
+//   },
+//   price: {
+//     fontSize: 40,
+//     fontFamily: font.bold,  // ✅ Added
+//     fontWeight: 'bold',
+//     color: '#333',
+//     marginBottom: 24,
+//     marginTop: 8,
+//   },
+//   addToCartButton: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     justifyContent: 'center',
+//     paddingVertical: 18,
+//     borderRadius: 18,
+//     width: 240,
+//   },
+//   addToCartText: {
+//     color: 'white',
+//     fontSize: 22,
+//     fontFamily: font.semibold,  // ✅ Added
+//     fontWeight: '600',
+//     marginRight: 12,
+//   },
+//   counterContainer: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     alignSelf: 'flex-start',
+//     backgroundColor: '#f5f5f5',
+//     borderRadius: 12,
+//     paddingHorizontal: 8,
+//     paddingVertical: 4,
+//     marginBottom: 24,
+//   },
+//   counterButton: {
+//     backgroundColor: '#A7C257',
+//     width: 48,
+//     height: 48,
+//     borderRadius: 10,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//     borderWidth: 1,
+//     borderColor: '#e0e0e0',
+//   },
+//   counterButtonDelete: {
+//     backgroundColor: '#D9D9D9',
+//     width: 48,
+//     height: 48,
+//     borderRadius: 10,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//     borderWidth: 1,
+//     borderColor: '#e0e0e0',
+//   },
+//   counterButtonAdd: {
+//     backgroundColor: '#A7C257',
+//     width: 48,
+//     height: 48,
+//     borderRadius: 10,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//   },
+//   counterButtonText: {
+//     fontSize: 26,
+//     fontFamily: font.semibold,  // ✅ Added
+//     fontWeight: '600',
+//     color: '#333',
+//   },
+//   counterButtonTextAdd: {
+//     fontSize: 26,
+//     fontFamily: font.semibold,  // ✅ Added
+//     fontWeight: '600',
+//     color: '#455625',
+//   },
+//   counterText: {
+//     fontSize: 24,
+//     fontFamily: font.bold,  // ✅ Added
+//     fontWeight: '700',
+//     color: '#333',
+//     marginHorizontal: 24,
+//     minWidth: 30,
+//     textAlign: 'center',
+//   },
+//   descriptionSection: {
+//     borderTopWidth: 1,
+//     borderTopColor: '#F0F0F0',
+//     paddingTop: 24,
+//     flex: 1,
+//   },
+//   descriptionTitle: {
+//     fontSize: 26,
+//     fontFamily: font.bold,  // ✅ Added
+//     fontWeight: 'bold',
+//     color: '#333',
+//     marginBottom: 12,
+//   },
+//   descriptionText: {
+//     fontSize: 22,
+//     fontFamily: font.regular,  // ✅ Added
+//     color: '#666',
+//     lineHeight: 28,
+//   },
+// });
+
 // export default SingleProduct;
+
+
+
+
+
+
+
+
+
+
 
 import React, { useState, useEffect } from 'react';
 import {
@@ -504,11 +739,11 @@ import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useCart } from '../Context/CartContext';
 import { useFavorites } from '../Context/FavoritesContext';
+import { font } from '../Assets/fonts';  // ✅ Added font import
 import PlusIcon from '../Assets/Images/PlusIcon.svg';
 import Delete from '../Assets/Images/Delete.svg';
 import Minusicon from '../Assets/Images/minusicon.svg';
 import Shoppingcart from '../Assets/Images/shoppingcart.svg';
-
 const SingleProduct = ({ route, navigation }) => {
   const { addToCart, incrementItem, decrementItem, removeItem, getItemQuantity } = useCart();
   const { toggleFavorite, isFavorite } = useFavorites();
@@ -565,7 +800,7 @@ const SingleProduct = ({ route, navigation }) => {
   const handleDecrement = () => {
     try {
       if (currentQuantity === 1) {
-        removeItem(currentProduct.id);
+        decrementItem(currentProduct.id);
         console.log('Item removed from cart:', currentProduct.name);
       } else {
         decrementItem(currentProduct.id);
@@ -646,7 +881,6 @@ const SingleProduct = ({ route, navigation }) => {
 
           <View style={currentStyles.content}>
             <Text style={currentStyles.productName}>{currentProduct.name}</Text>
-
             {currentProduct.description && (
               <Text style={currentStyles.shortDescription}>
                 {currentProduct.description}
@@ -721,7 +955,7 @@ const SingleProduct = ({ route, navigation }) => {
 };
 
 // ==========================================
-// MOBILE STYLES (Original - Unchanged)
+// MOBILE STYLES
 // ==========================================
 const styles = StyleSheet.create({
   scrollContainer: {
@@ -799,14 +1033,16 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   productName: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
+    fontSize: 24,
+    fontFamily: font.medium,  // ✅ Added
+    fontWeight: '500',
+    color: 'black',
     marginBottom: 8,
     marginTop: 8,
   },
   shortDescription: {
     fontSize: 14,
+    fontFamily: font.regular,  // ✅ Added
     color: '#666',
     lineHeight: 20,
     marginBottom: 12,
@@ -820,6 +1056,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: 6,
     fontSize: 12,
+    fontFamily: font.medium,  // ✅ Added
     fontWeight: '500',
     color: '#333',
     marginRight: 6,
@@ -829,30 +1066,36 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
   },
   detailsContainer: {
-    marginBottom: 12,
+    marginBottom: 2,
   },
   detailRow: {
     flexDirection: 'row',
-    marginBottom: 6,
+    marginBottom: 8,
     alignItems: 'flex-start',
+   
   },
   detailLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#333',
-    width: 90,
+    fontSize: 16,
+    fontFamily: font.medium,  // ✅ Added
+    fontWeight: '500',
+    color: 'black',
+    width: 120,
+    
   },
   detailValue: {
     fontSize: 14,
-    color: '#333',
+    fontWeight:400,
+    fontFamily: font.regular,  // ✅ Added
+    color: 'black',
     flex: 1,
   },
   price: {
-    fontSize: 26,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 16,
-    marginTop: 4,
+    fontSize: 28,
+    fontFamily: font.semibold,  // ✅ Added
+    fontWeight: '600',
+    color: 'black',
+    marginBottom: 8,
+  
   },
   addToCartButton: {
     flexDirection: 'row',
@@ -864,7 +1107,8 @@ const styles = StyleSheet.create({
   },
   addToCartText: {
     color: 'white',
-    fontSize: 16,
+    fontSize: 18,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     marginRight: 8,
   },
@@ -908,16 +1152,19 @@ const styles = StyleSheet.create({
   },
   counterButtonText: {
     fontSize: 18,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     color: '#333',
   },
   counterButtonTextAdd: {
     fontSize: 18,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     color: '#455625',
   },
   counterText: {
     fontSize: 16,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     color: '#333',
     marginHorizontal: 16,
@@ -932,19 +1179,22 @@ const styles = StyleSheet.create({
   },
   descriptionTitle: {
     fontSize: 16,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 8,
+    fontFamily: font.medium,  // ✅ Added
+    fontWeight: '500',
+    color: 'black',
+    marginBottom: 6,
   },
   descriptionText: {
     fontSize: 14,
-    color: '#666',
+    fontWeight:400,
+    fontFamily: font.regular,  // ✅ Added
+    color: 'black',
     lineHeight: 20,
   },
 });
 
 // ==========================================
-// TABLET STYLES (Separate - New)
+// TABLET STYLES
 // ==========================================
 const tabletStyles = StyleSheet.create({
   scrollContainer: {
@@ -1026,6 +1276,7 @@ const tabletStyles = StyleSheet.create({
   },
   productName: {
     fontSize: 32,
+    fontFamily: font.bold,  // ✅ Added
     fontWeight: 'bold',
     color: '#333',
     marginBottom: 12,
@@ -1033,6 +1284,7 @@ const tabletStyles = StyleSheet.create({
   },
   shortDescription: {
     fontSize: 20,
+    fontFamily: font.regular,  // ✅ Added
     color: '#666',
     lineHeight: 28,
     marginBottom: 20,
@@ -1047,6 +1299,7 @@ const tabletStyles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 8,
     fontSize: 16,
+    fontFamily: font.medium,  // ✅ Added
     fontWeight: '500',
     color: '#333',
     marginRight: 10,
@@ -1065,17 +1318,20 @@ const tabletStyles = StyleSheet.create({
   },
   detailLabel: {
     fontSize: 20,
+    fontFamily: font.bold,  // ✅ Added
     fontWeight: '700',
     color: '#333',
     width: 140,
   },
   detailValue: {
     fontSize: 20,
+    fontFamily: font.regular,  // ✅ Added
     color: '#333',
     flex: 1,
   },
   price: {
     fontSize: 40,
+    fontFamily: font.bold,  // ✅ Added
     fontWeight: 'bold',
     color: '#333',
     marginBottom: 24,
@@ -1092,6 +1348,7 @@ const tabletStyles = StyleSheet.create({
   addToCartText: {
     color: 'white',
     fontSize: 22,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     marginRight: 12,
   },
@@ -1135,16 +1392,19 @@ const tabletStyles = StyleSheet.create({
   },
   counterButtonText: {
     fontSize: 26,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     color: '#333',
   },
   counterButtonTextAdd: {
     fontSize: 26,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     color: '#455625',
   },
   counterText: {
     fontSize: 24,
+    fontFamily: font.bold,  // ✅ Added
     fontWeight: '700',
     color: '#333',
     marginHorizontal: 24,
@@ -1159,12 +1419,14 @@ const tabletStyles = StyleSheet.create({
   },
   descriptionTitle: {
     fontSize: 26,
+    fontFamily: font.bold,  // ✅ Added
     fontWeight: 'bold',
     color: '#333',
     marginBottom: 12,
   },
   descriptionText: {
     fontSize: 22,
+    fontFamily: font.regular,  // ✅ Added
     color: '#666',
     lineHeight: 28,
   },

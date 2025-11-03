@@ -1,505 +1,5 @@
-// import React from 'react';
-// import {
-//   View,
-//   Text,
-//   StyleSheet,
-//   FlatList,
-//   TouchableOpacity,
-//   Image,
-//   StatusBar,
-// } from 'react-native';
-// import { SafeAreaView } from 'react-native-safe-area-context';
-// import Icon from 'react-native-vector-icons/Ionicons';
-// import { useNavigation } from '@react-navigation/native';
-// import { useCart } from '../Context/CartContext'; // Import the cart hook
-// import { useFavorites } from '../Context/FavoritesContext'; // Import the favorites hook
-// import PlusIcon from '../Assets/Images/PlusIcon.svg';
-// import Delete from '../Assets/Images/Delete.svg';
-// import Minusicon from '../Assets/Images/minusicon.svg';
-// const Favorite = () => {
-//   const navigation = useNavigation();
 
-//   // Use Cart Context
-//   const { addToCart, incrementItem, decrementItem, removeItem, getItemQuantity } = useCart();
 
-//   // Use Favorites Context
-//   const { favorites, removeFromFavorites } = useFavorites();
-
-//   // Handlers using Cart Context
-//   const handleAddToCart = (product) => {
-//     addToCart(product);
-//   };
-
-//   const handleIncrease = (productId) => {
-//     incrementItem(productId);
-//   };
-
-//   const handleDecrease = (productId) => {
-//     decrementItem(productId);
-//   };
-
-//   const handleDeleteFromCart = (productId) => {
-//     removeItem(productId);
-//   };
-
-//   const handleRemoveFromFavorites = (productId) => {
-//     removeFromFavorites(productId);
-//   };
-
-//   const handleGoBack = () => {
-//     if (navigation.canGoBack()) {
-//       navigation.goBack();
-//     }
-//   };
-
-//   // Enhanced function to get image source properly with better debugging
-//   const getImageSource = (imageData) => {
-//     // Debug: Log the image data to see what we're working with
-//     console.log('Image data received:', imageData);
-
-//     // If imageData is a string (URL)
-//     if (typeof imageData === 'string') {
-//       console.log('Image is string URL:', imageData);
-//       return { uri: imageData };
-//     }
-//     // If imageData is an object with uri property
-//     else if (imageData && typeof imageData === 'object' && imageData.uri) {
-//       console.log('Image is object with uri:', imageData.uri);
-//       return imageData;
-//     }
-//     // If imageData is a require() statement (local image)
-//     else if (typeof imageData === 'number') {
-//       console.log('Image is local require:', imageData);
-//       return imageData;
-//     }
-//     // Fallback to a working placeholder image
-//     else {
-//       console.log('Using fallback image for:', imageData);
-//       return { uri: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=100&h=100&fit=crop' };
-//     }
-//   };
-
-//   // Handle image load errors
-//   const handleImageError = (error, item) => {
-//     console.log('Image failed to load for item:', item.name, 'Error:', error.nativeEvent.error);
-//   };
-
-//   const handleImageLoad = (item) => {
-//     console.log('Image loaded successfully for:', item.name);
-//   };
-
-//   const renderFavoriteItem = ({ item }) => {
-//     const quantity = getItemQuantity(item.id);
-//     const imageSource = getImageSource(item.image);
-
-//     return (
-//       <View style={styles.itemCard}>
-//         <TouchableOpacity
-//           onPress={() => navigation.navigate('SingleProduct', { product: item })}
-//         >
-//           <Image
-//             source={imageSource}
-//             style={styles.productImage}
-//             onError={(error) => handleImageError(error, item)}
-//             onLoad={() => handleImageLoad(item)}
-//             onLoadStart={() => console.log('Image load started for:', item.name)}
-//             // Add default props for better image handling
-//             resizeMode="cover"
-//             // Add a fallback in case of network issues
-//             defaultSource={{ uri: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=100&h=100&fit=crop' }}
-//           />
-
-//           {/* Debug overlay - remove this in production */}
-//           {__DEV__ && (
-//             <View style={styles.debugOverlay}>
-//               <Text style={styles.debugText}>
-//                 {typeof item.image === 'string' ? 'URL' : typeof item.image === 'object' ? 'OBJ' : 'OTHER'}
-//               </Text>
-//             </View>
-//           )}
-//         </TouchableOpacity>
-
-//         <View style={styles.productInfo}>
-//           <Text style={styles.productName} numberOfLines={1}>
-//             {item.name}
-//           </Text>
-
-//           <View style={styles.tagsContainer}>
-//             {item.brand && (
-//               <View style={styles.tag}>
-//                 <Text style={styles.tagText}>{item.brand}</Text>
-//               </View>
-//             )}
-//             {item.category && (
-//               <View style={styles.tag}>
-//                 <Text style={styles.tagText}>{item.category}</Text>
-// {/*
-//                 <Text style={styles.tagText}>{item.subcategory}</Text>
-//                 <Text style={styles.tagText}>{item.origin}</Text> */}
-//               </View>
-//             )}
-//           </View>
-
-//           {item.packSize && (
-//             <Text style={styles.packSize}>Pack Size: {item.packSize}</Text>
-//           )}
-//           <Text style={styles.price}>{item.price}</Text>
-//         </View>
-
-//         <View style={styles.actionsContainer}>
-//           {/* Remove from Favorites Button */}
-//           <TouchableOpacity
-//             onPress={() => handleRemoveFromFavorites(item.id)}
-//             style={styles.removeFromFavoritesButton}
-//           >
-//             <Icon name="heart" size={20} color="#FF6B6B" />
-//           </TouchableOpacity>
-
-//           {/* Cart Controls */}
-//           <View style={styles.buttonContainer}>
-//             <View
-//               style={[
-//                 styles.counterContainer,
-//                 quantity > 0 && styles.counterContainerActive,
-//               ]}
-//             >
-//               {quantity === 0 ? (
-//                 // Empty space for minus + counter text (to preserve layout)
-//                 <>
-//                   <View style={{ width: 30 }} />
-//                   <Text style={{ width: 20, textAlign: 'center' }} />
-//                   <TouchableOpacity
-//                     onPress={() => handleAddToCart(item)}
-//                     style={styles.singleAddButton}
-//                   >
-//                     <Text style={styles.addButtonText}>
-//                       {/* + */}
-//                       <PlusIcon/>
-//                       </Text>
-//                   </TouchableOpacity>
-//                 </>
-//               ) : (
-//                 <>
-//                   {quantity === 1 ? (
-//                     <TouchableOpacity
-//                       onPress={() => handleDeleteFromCart(item.id)}
-//                       style={styles.deleteButton}
-//                     >
-//                       {/* <Icon name="trash-outline" size={18} color="#666" /> */}
-//                       <Delete/>
-//                     </TouchableOpacity>
-//                   ) : (
-//                     <TouchableOpacity
-//                       onPress={() => handleDecrease(item.id)}
-//                       style={styles.decreaseButton}
-//                     >
-//                       <Text style={styles.counterButtonText}>
-//                         {/* - */}
-//                         <Minusicon/>
-//                         </Text>
-//                     </TouchableOpacity>
-//                   )}
-//                   <Text style={styles.counterText}>{quantity}</Text>
-//                   <TouchableOpacity
-//                     onPress={() => handleIncrease(item.id)}
-//                     style={styles.singleAddButton}
-//                   >
-//                     <Text style={styles.addButtonText}>
-//                       {/* + */}
-//                       <PlusIcon/>
-//                       </Text>
-//                   </TouchableOpacity>
-//                 </>
-//               )}
-//             </View>
-//           </View>
-//         </View>
-//       </View>
-//     );
-//   };
-
-//   const EmptyFavorites = () => (
-//     <View style={styles.emptyContainer}>
-//       <Icon name="heart-outline" size={80} color="#ccc" style={styles.emptyIcon} />
-//       <Text style={styles.emptyTitle}>Your Favourites is Empty</Text>
-//       <Text style={styles.emptyMessage}>
-//         Add some delicious items to your favourites to get started!
-//       </Text>
-//       <TouchableOpacity
-//         style={styles.browseButton}
-//         onPress={() => navigation.navigate('Browse')}
-//       >
-//         <Text style={styles.browseButtonText}>Start Browsing</Text>
-//       </TouchableOpacity>
-//     </View>
-//   );
-
-//   // Debug: Log favorites data
-//   console.log('Favorites data:', favorites);
-
-//   return (
-//     <SafeAreaView style={styles.container}>
-//       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
-
-//       {/* Header */}
-//       <View style={styles.header}>
-//         <TouchableOpacity onPress={handleGoBack} style={styles.backButton}>
-//           <Icon name="arrow-back" size={24} color="#333" />
-//         </TouchableOpacity>
-//         <Text style={styles.headerTitle}>
-//           Favourites {favorites.length > 0 && `(${favorites.length})`}
-//         </Text>
-//         <View style={styles.headerRight} />
-//       </View>
-
-//       {favorites.length === 0 ? (
-//         <EmptyFavorites />
-//       ) : (
-//         <FlatList
-//           data={favorites}
-//           renderItem={renderFavoriteItem}
-//           keyExtractor={(item) => item.id.toString()}
-//           showsVerticalScrollIndicator={false}
-//           contentContainerStyle={styles.listContainer}
-//         />
-//       )}
-//     </SafeAreaView>
-//   );
-// };
-
-// const styles = StyleSheet.create({
-//   container: {
-//     flex: 1,
-//     backgroundColor: '#F5F5F5',
-//   },
-//   header: {
-//     flexDirection: 'row',
-//     alignItems: 'center',
-//     justifyContent: 'space-between',
-//     paddingHorizontal: 20,
-//     paddingVertical: 16,
-//     backgroundColor: '#FFFFFF',
-//     borderBottomWidth: 1,
-//     borderBottomColor: '#F0F0F0',
-//   },
-//   backButton: {
-//     width: 32,
-//     height: 32,
-//     justifyContent: 'center',
-//     alignItems: 'flex-start',
-//   },
-//   headerTitle: {
-//     fontSize: 18,
-//     fontWeight: '600',
-//     color: '#000000',
-//     flex: 1,
-//     textAlign: 'center',
-//     marginRight: 32,
-//   },
-//   headerRight: {
-//     width: 32,
-//   },
-//   listContainer: {
-//     paddingVertical: 16,
-//     paddingHorizontal: 12,
-//   },
-//   itemCard: {
-//     width: 366,
-//     height: 114,
-//     backgroundColor: '#FFFFFF',
-//     borderRadius: 12,
-//     borderWidth: 1,
-//     borderColor: '#D9D9D9',
-//     padding: 8,
-//     flexDirection: 'row',
-//     alignItems: 'center',
-//     marginBottom: 12,
-//     alignSelf: 'center',
-//     shadowColor: '#000',
-//     shadowOffset: { width: 0.5, height: 0.5 },
-//     shadowOpacity: 0.25,
-//     shadowRadius: 1,
-//     elevation: 2,
-//   },
-//   productImage: {
-//     width: 98,
-//     height: 98,
-//     marginRight: 12,
-//   },
-//   productInfo: {
-//     flex: 1,
-//     paddingRight: 8,
-//     justifyContent: 'space-between',
-//     height: 98,
-//   },
-//   productName: {
-//     fontSize: 16,
-//     fontWeight: '500',
-//     color: '#333333',
-//     marginBottom: 4,
-//   },
-//   tagsContainer: {
-//     flexDirection: 'row',
-//     marginBottom: 8,
-//   },
-//   tag: {
-//     backgroundColor: 'white',
-//     paddingHorizontal: 8,
-//     paddingVertical: 3,
-//     borderRadius: 4,
-//     marginRight: 6,
-//     borderWidth: 1,
-//     borderColor: '#E0E0E0',
-//   },
-//   tagText: {
-//     fontSize: 11,
-//     color: 'black',
-//     fontWeight: '500',
-//   },
-//   packSize: {
-//     fontSize: 12,
-//     color: '#666666',
-//     fontWeight: '400',
-//     marginBottom: 6,
-//   },
-//   price: {
-//     fontSize: 20,
-//     fontWeight: '600',
-//     color: '#000000',
-//   },
-//   actionsContainer: {
-//     alignItems: 'center',
-//     justifyContent: 'space-between',
-//     paddingLeft: 5,
-//     height: 98,
-//     width: 100,
-//   },
-//   removeFromFavoritesButton: {
-//     width: 32,
-//     height: 32,
-//     borderRadius: 16,
-//     paddingLeft: 12
-//   },
-//   buttonContainer: {
-//     alignItems: 'center',
-//     justifyContent: 'flex-end',
-//   },
-//   counterContainer: {
-//     flexDirection: 'row',
-//     alignItems: 'center',
-//     gap: 10,
-//     borderRadius: 6,
-//   },
-//   counterContainerActive: {
-//     backgroundColor: '#D9D9D9',
-//     paddingHorizontal: 1,
-//     borderRadius: 4,
-//     paddingVertical: 1,
-//   },
-//   singleAddButton: {
-//     width: 30,
-//     height: 30,
-//     borderRadius: 5,
-//     backgroundColor: '#A7C257',
-//     alignItems: 'center',
-//     justifyContent: 'center',
-//     padding: 4,
-//     shadowColor: '#000',
-//     shadowOffset: { width: 0.5, height: 0.5 },
-//     shadowOpacity: 0.25,
-//     shadowRadius: 1,
-//     elevation: 2,
-//   },
-//   addButtonText: {
-//     color: '#455625',
-//     fontSize: 17,
-//     fontWeight: '400',
-//   },
-//   decreaseButton: {
-//     width: 30,
-//     height: 30,
-//     borderRadius: 5,
-//     backgroundColor: '#A7C257',
-//     alignItems: 'center',
-//     justifyContent: 'center',
-//     borderWidth: 1,
-//     borderColor: '#E0E0E0',
-//   },
-//   deleteButton: {
-//     width: 30,
-//     height: 30,
-//     borderRadius: 5,
-//     backgroundColor: '#D9D9D9',
-//     alignItems: 'center',
-//     justifyContent: 'center',
-//     borderWidth: 1,
-//     borderColor: '#E0E0E0',
-//   },
-//   counterButtonText: {
-//     color: '#333333',
-//     fontSize: 16,
-//     fontWeight: '600',
-//   },
-//   counterText: {
-//     fontSize: 16,
-//     fontWeight: '600',
-//     color: '#333333',
-//     minWidth: 20,
-//     textAlign: 'center',
-//   },
-//   emptyContainer: {
-//     flex: 1,
-//     justifyContent: 'center',
-//     alignItems: 'center',
-//     paddingHorizontal: 40,
-//   },
-//   emptyIcon: {
-//     marginBottom: 20,
-//   },
-//   emptyTitle: {
-//     fontSize: 24,
-//     fontWeight: '600',
-//     color: '#333',
-//     marginBottom: 8,
-//   },
-//   emptyMessage: {
-//     fontSize: 16,
-//     color: '#666',
-//     textAlign: 'center',
-//     lineHeight: 24,
-//     marginBottom: 30,
-//   },
-//   browseButton: {
-//     backgroundColor: '#A7C257',
-//     paddingHorizontal: 24,
-//     paddingVertical: 12,
-//     borderRadius: 8,
-//   },
-//   browseButtonText: {
-//     color: 'white',
-//     fontSize: 16,
-//     fontWeight: '600',
-//   },
-
-//   // Debug styles - remove in production
-//   debugOverlay: {
-//     position: 'absolute',
-//     top: 0,
-//     right: 0,
-//     backgroundColor: 'rgba(255, 0, 0, 0.7)',
-//     padding: 2,
-//     borderRadius: 4,
-//   },
-//   debugText: {
-//     color: 'white',
-//     fontSize: 8,
-//     fontWeight: 'bold',
-//   },
-// });
-
-// export default Favorite;
-
-// the above  is for mobile only
 
 // import React, { useEffect, useState } from 'react';
 // import {
@@ -525,8 +25,9 @@
 //   const navigation = useNavigation();
 //   const [dimensions, setDimensions] = useState(Dimensions.get('window'));
 
-//   const { width: screenWidth } = dimensions;
+//   const { width: screenWidth, height: screenHeight } = dimensions;
 //   const isTablet = screenWidth >= 768;
+//   const isLandscape = screenWidth > screenHeight;
 
 //   useEffect(() => {
 //     const subscription = Dimensions.addEventListener('change', ({ window }) => {
@@ -656,8 +157,8 @@
 //                     style={currentStyles.singleAddButton}
 //                   >
 //                     <PlusIcon
-//                       width={isTablet ? 30 : 20}
-//                       height={isTablet ? 30 : 20}
+//                       width={isTablet ? 30 : 15}
+//                       height={isTablet ? 30 : 15}
 //                     />
 //                   </TouchableOpacity>
 //                 </>
@@ -679,8 +180,8 @@
 //                       style={currentStyles.decreaseButton}
 //                     >
 //                       <Minusicon
-//                         width={isTablet ? 30 : 20}
-//                         height={isTablet ? 30 : 20}
+//                         width={isTablet ? 30 : 15}
+//                         height={isTablet ? 30 : 15}
 //                       />
 //                     </TouchableOpacity>
 //                   )}
@@ -690,8 +191,8 @@
 //                     style={currentStyles.singleAddButton}
 //                   >
 //                     <PlusIcon
-//                       width={isTablet ? 30 : 20}
-//                       height={isTablet ? 30 : 20}
+//                       width={isTablet ? 30 : 15}
+//                       height={isTablet ? 30 : 15}
 //                     />
 //                   </TouchableOpacity>
 //                 </>
@@ -975,7 +476,7 @@
 // });
 
 // // ==========================================
-// // TABLET STYLES (Separate - New)
+// // TABLET STYLES (With Reduced Margins)
 // // ==========================================
 // const tabletStyles = StyleSheet.create({
 //   container: {
@@ -1011,12 +512,12 @@
 //   },
 //   listContainer: {
 //     paddingVertical: 25,
-//     paddingHorizontal: 40,
+//     paddingHorizontal: 20,  // Reduced from 40 to 20
 //     alignItems: 'center',
 //   },
 //   itemCard: {
 //     width: '100%',
-//     maxWidth: 700,
+//     maxWidth: 900,  // Increased from 700 to 900
 //     height: 160,
 //     backgroundColor: '#FFFFFF',
 //     borderRadius: 15,
@@ -1189,10 +690,6 @@
 
 
 
-// the above is for mobile and tablet only
-
-
-
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -1209,6 +706,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { useCart } from '../Context/CartContext';
 import { useFavorites } from '../Context/FavoritesContext';
+import { font } from '../Assets/fonts';  // ✅ Added font import
 import PlusIcon from '../Assets/Images/PlusIcon.svg';
 import Delete from '../Assets/Images/Delete.svg';
 import Minusicon from '../Assets/Images/minusicon.svg';
@@ -1279,19 +777,12 @@ const Favorite = () => {
 
   const currentStyles = isTablet ? tabletStyles : styles;
 
-  const renderFavoriteItem = ({ item, isInRow = false }) => {
+  const renderFavoriteItem = ({ item }) => {
     const quantity = getItemQuantity(item.id);
     const imageSource = getImageSource(item.image);
-    
-    const itemWidth = isTablet && isLandscape && isInRow 
-      ? (screenWidth - 120) / 2 - 10 
-      : undefined;
 
     return (
-      <View style={[
-        currentStyles.itemCard,
-        itemWidth && { width: itemWidth }
-      ]}>
+      <View style={currentStyles.itemCard}>
         <TouchableOpacity
           onPress={() =>
             navigation.navigate('SingleProduct', { product: item })
@@ -1323,9 +814,15 @@ const Favorite = () => {
           </View>
 
           {item.packSize && (
-            <Text style={currentStyles.packSize}>
-              Pack Size: {item.packSize}
-            </Text>
+            // <Text style={currentStyles.packSize}>
+            //   Pack Size: {item.packSize}
+            // </Text>
+
+            
+          <Text style={currentStyles.packSize}>
+          Pack Size:{' '}
+          <Text style={{ fontWeight: '700', color:"black" }}>{item.packSize}</Text>
+        </Text>
           )}
           <Text style={currentStyles.price}>{item.price}</Text>
         </View>
@@ -1356,8 +853,8 @@ const Favorite = () => {
                     style={currentStyles.singleAddButton}
                   >
                     <PlusIcon
-                      width={isTablet ? 30 :15}
-                      height={isTablet ? 30 :15}
+                      width={isTablet ? 25 : 15}
+                      height={isTablet ? 25 : 15}
                     />
                   </TouchableOpacity>
                 </>
@@ -1379,8 +876,8 @@ const Favorite = () => {
                       style={currentStyles.decreaseButton}
                     >
                       <Minusicon
-                        width={isTablet ? 30 : 15}
-                        height={isTablet ? 30 : 15}
+                        width={isTablet ? 25 : 15}
+                        height={isTablet ? 25 : 15}
                       />
                     </TouchableOpacity>
                   )}
@@ -1390,8 +887,8 @@ const Favorite = () => {
                     style={currentStyles.singleAddButton}
                   >
                     <PlusIcon
-                      width={isTablet ? 30 :15}
-                      height={isTablet ? 30 :15}
+                      width={isTablet ? 25 : 15}
+                      height={isTablet ? 25 : 15}
                     />
                   </TouchableOpacity>
                 </>
@@ -1424,49 +921,6 @@ const Favorite = () => {
     </View>
   );
 
-  // Render items in rows for landscape
-  const renderContent = () => {
-    if (favorites.length === 0) {
-      return <EmptyFavorites />;
-    }
-
-    // For tablet landscape: 2 items per row
-    if (isTablet && isLandscape) {
-      const rows = [];
-      for (let i = 0; i < favorites.length; i += 2) {
-        const item1 = favorites[i];
-        const item2 = favorites[i + 1];
-        
-        rows.push(
-          <View key={`row-${i}`} style={currentStyles.favoriteItemRow}>
-            {renderFavoriteItem({ item: item1, isInRow: true })}
-            {item2 && renderFavoriteItem({ item: item2, isInRow: true })}
-          </View>
-        );
-      }
-      return (
-        <FlatList
-          data={rows}
-          renderItem={({ item }) => item}
-          keyExtractor={(item, index) => `row-${index}`}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={currentStyles.listContainer}
-        />
-      );
-    }
-
-    // For mobile and tablet portrait: 1 item per row
-    return (
-      <FlatList
-        data={favorites}
-        renderItem={({ item }) => renderFavoriteItem({ item, isInRow: false })}
-        keyExtractor={item => item.id.toString()}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={currentStyles.listContainer}
-      />
-    );
-  };
-
   return (
     <SafeAreaView style={currentStyles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
@@ -1484,13 +938,23 @@ const Favorite = () => {
         <View style={currentStyles.headerRight} />
       </View>
 
-      {renderContent()}
+      {favorites.length === 0 ? (
+        <EmptyFavorites />
+      ) : (
+        <FlatList
+          data={favorites}
+          renderItem={renderFavoriteItem}
+          keyExtractor={item => item.id.toString()}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={currentStyles.listContainer}
+        />
+      )}
     </SafeAreaView>
   );
 };
 
 // ==========================================
-// MOBILE STYLES (Original - Unchanged)
+// MOBILE STYLES
 // ==========================================
 const styles = StyleSheet.create({
   container: {
@@ -1515,6 +979,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     color: '#000000',
     flex: 1,
@@ -1559,8 +1024,9 @@ const styles = StyleSheet.create({
   },
   productName: {
     fontSize: 16,
+    fontFamily: font.medium,  // ✅ Added
     fontWeight: '500',
-    color: '#333333',
+    color: '#000000',
     marginBottom: 4,
   },
   tagsContainer: {
@@ -1577,18 +1043,21 @@ const styles = StyleSheet.create({
     borderColor: '#E0E0E0',
   },
   tagText: {
-    fontSize: 11,
+    fontSize: 10,
+    fontFamily: font.medium,  // ✅ Added
     color: 'black',
     fontWeight: '500',
   },
   packSize: {
     fontSize: 12,
+    fontFamily: font.regular,  // ✅ Added
     color: '#666666',
     fontWeight: '400',
     marginBottom: 6,
   },
   price: {
     fontSize: 20,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     color: '#000000',
   },
@@ -1663,12 +1132,13 @@ const styles = StyleSheet.create({
   counterButtonText: {
     color: '#333333',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '400',
   },
   counterText: {
     fontSize: 16,
-    fontWeight: '600',
-    color: '#333333',
+    fontFamily: font.regular,  // ✅ Added
+    fontWeight: '400',
+    color: 'black',
     minWidth: 20,
     textAlign: 'center',
   },
@@ -1683,12 +1153,14 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 24,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     color: '#333',
     marginBottom: 8,
   },
   emptyMessage: {
     fontSize: 16,
+    fontFamily: font.regular,  // ✅ Added
     color: '#666',
     textAlign: 'center',
     lineHeight: 24,
@@ -1703,12 +1175,13 @@ const styles = StyleSheet.create({
   browseButtonText: {
     color: 'white',
     fontSize: 16,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
   },
 });
 
 // ==========================================
-// TABLET STYLES (Separate - New)
+// TABLET STYLES
 // ==========================================
 const tabletStyles = StyleSheet.create({
   container: {
@@ -1733,6 +1206,7 @@ const tabletStyles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 26,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     color: '#000000',
     flex: 1,
@@ -1744,20 +1218,12 @@ const tabletStyles = StyleSheet.create({
   },
   listContainer: {
     paddingVertical: 25,
-    paddingHorizontal: 40,
+    paddingHorizontal: 20,
     alignItems: 'center',
-  },
-  // NEW: Row container for landscape mode
-  favoriteItemRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '100%',
-    gap: 20,
-    marginBottom: 20,
+   
   },
   itemCard: {
     width: '100%',
-    maxWidth: 700,
     height: 160,
     backgroundColor: '#FFFFFF',
     borderRadius: 15,
@@ -1772,6 +1238,7 @@ const tabletStyles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,
+   
   },
   productImage: {
     width: 140,
@@ -1787,6 +1254,7 @@ const tabletStyles = StyleSheet.create({
   },
   productName: {
     fontSize: 24,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     color: '#333333',
     marginBottom: 8,
@@ -1806,17 +1274,20 @@ const tabletStyles = StyleSheet.create({
   },
   tagText: {
     fontSize: 18,
+    fontFamily: font.medium,  // ✅ Added
     color: 'black',
     fontWeight: '500',
   },
   packSize: {
     fontSize: 18,
+    fontFamily: font.regular,  // ✅ Added
     color: '#666666',
     fontWeight: '400',
     marginBottom: 0,
   },
   price: {
     fontSize: 26,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     color: '#000000',
   },
@@ -1886,6 +1357,7 @@ const tabletStyles = StyleSheet.create({
   },
   counterText: {
     fontSize: 20,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     color: '#333333',
     minWidth: 30,
@@ -1902,12 +1374,14 @@ const tabletStyles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 32,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     color: '#333',
     marginBottom: 15,
   },
   emptyMessage: {
     fontSize: 20,
+    fontFamily: font.regular,  // ✅ Added
     color: '#666',
     textAlign: 'center',
     lineHeight: 30,
@@ -1922,6 +1396,7 @@ const tabletStyles = StyleSheet.create({
   browseButtonText: {
     color: 'white',
     fontSize: 20,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
   },
 });

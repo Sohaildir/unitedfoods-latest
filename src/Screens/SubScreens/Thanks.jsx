@@ -257,8 +257,9 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     paddingHorizontal: 20,
-    paddingBottom: 30,
+    paddingBottom: 50,
     paddingTop: 10,
+  
   },
   buttonWrapper: {
     width: '100%',

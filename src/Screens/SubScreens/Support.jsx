@@ -1,16 +1,30 @@
-// import React, { useState } from 'react';
+
+
+// import React, { useState, useEffect } from 'react';
 // import { 
 //   View, 
 //   Text, 
 //   StyleSheet, 
 //   TouchableOpacity, 
 //   ScrollView,
-//   Animated
+//   Dimensions
 // } from 'react-native';
-// import  Hwhatsapp  from '../../Assets/Images/hwhatsapp.svg';
-// import  Termscondition from '../../Assets/Images/termscondition.svg';
+// import Hwhatsapp from '../../Assets/Images/hwhatsapp.svg';
+// import Termscondition from '../../Assets/Images/termscondition.svg';
+
 // const Support = () => {
 //   const [expandedFAQ, setExpandedFAQ] = useState(0); 
+//   const [dimensions, setDimensions] = useState(Dimensions.get('window'));
+
+//   const { width: screenWidth } = dimensions;
+//   const isTablet = screenWidth >= 768;
+
+//   useEffect(() => {
+//     const subscription = Dimensions.addEventListener('change', ({ window }) => {
+//       setDimensions(window);
+//     });
+//     return () => subscription?.remove();
+//   }, []);
 
 //   const faqData = [
 //     {
@@ -58,82 +72,83 @@
 //     setExpandedFAQ(expandedFAQ === id ? -1 : id);
 //   };
 
+//   const currentStyles = isTablet ? tabletStyles : styles;
+//   const iconSize = isTablet ? 36 : 25;
+
 //   const renderFAQItem = (item) => (
-//     <View key={item.id} style={styles.faqItem}>
+//     <View key={item.id} style={currentStyles.faqItem}>
 //       <TouchableOpacity 
-//         style={styles.faqHeader}
+//         style={currentStyles.faqHeader}
 //         onPress={() => toggleFAQ(item.id)}
 //       >
-//         <Text style={styles.faqQuestion}>{item.question}</Text>
-//         <Text style={styles.expandIcon}>
+//         <Text style={currentStyles.faqQuestion}>{item.question}</Text>
+//         <Text style={currentStyles.expandIcon}>
 //           {expandedFAQ === item.id ? '×' : '+'}
 //         </Text>
 //       </TouchableOpacity>
       
 //       {expandedFAQ === item.id && (
-//         <View style={styles.faqAnswer}>
-//           <Text style={styles.answerText}>{item.answer}</Text>
+//         <View style={currentStyles.faqAnswer}>
+//           <Text style={currentStyles.answerText}>{item.answer}</Text>
 //         </View>
 //       )}
 //     </View>
 //   );
 
 //   return (
-//     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-//       {/* FAQs Section */}
-//       <View style={styles.section}>
-//         <Text style={styles.sectionTitle}>FAQs</Text>
-//         <View style={styles.faqContainer}>
+//     <ScrollView style={currentStyles.container} showsVerticalScrollIndicator={false}>
+//       <View style={currentStyles.section}>
+//         <Text style={currentStyles.sectionTitle}>FAQs</Text>
+//         <View style={currentStyles.faqContainer}>
 //           {faqData.map(renderFAQItem)}
 //         </View>
 //       </View>
 
-//       {/* Customer Support Section */}
-//       <View style={styles.section}>
-//         <Text style={styles.sectionTitle}>Customer Support</Text>
-//         <TouchableOpacity style={styles.supportOption}>
-//           <View style={styles.supportContent}>
-            
+//       <View style={currentStyles.section}>
+//         <Text style={currentStyles.sectionTitle}>Customer Support</Text>
+//         <TouchableOpacity style={currentStyles.supportOption}>
+//           <View style={currentStyles.supportContent}>
 //             <Hwhatsapp
-//   width={25}
-//   height={25}
-//   fill="#648F00"
-//   style={{ marginRight:13 }}
-// />
-//             <Text style={styles.supportText}>Chat on WhatsApp</Text>
+//               width={iconSize}
+//               height={iconSize}
+//               fill="#648F00"
+//               style={{ marginRight: isTablet ? 18 : 13 }}
+//             />
+//             <Text style={currentStyles.supportText}>Chat on WhatsApp</Text>
 //           </View>
-//           <Text style={styles.arrow}>›</Text>
+//           <Text style={currentStyles.arrow}>›</Text>
 //         </TouchableOpacity>
 //       </View>
 
-//       {/* Terms & Conditions Section */}
-//       <View style={styles.section}>
-//         <Text style={styles.sectionTitle}>Terms & Conditions</Text>
-//         <TouchableOpacity style={styles.supportOption}>
-//           <View style={styles.supportContent}>
-          
-//           <Termscondition
-//   width={25}
-//   height={25}
-//   fill="#648F00"
-//   style={{ marginRight:13 }}
-// />
-//             <Text style={styles.supportText}>Terms & Conditions</Text>
+//       <View style={currentStyles.section}>
+//         <Text style={currentStyles.sectionTitle}>Terms & Conditions</Text>
+//         <TouchableOpacity style={currentStyles.supportOption}>
+//           <View style={currentStyles.supportContent}>
+//             <Termscondition
+//               width={iconSize}
+//               height={iconSize}
+//               fill="#648F00"
+//               style={{ marginRight: isTablet ? 18 : 13 }}
+//             />
+//             <Text style={currentStyles.supportText}>Terms & Conditions</Text>
 //           </View>
-//           <Text style={styles.arrow}>›</Text>
+//           <Text style={currentStyles.arrow}>›</Text>
 //         </TouchableOpacity>
 //       </View>
 //     </ScrollView>
 //   );
 // };
 
+// // ==========================================
+// // MOBILE STYLES (Original - Unchanged)
+// // ==========================================
 // const styles = StyleSheet.create({
 //   container: {
 //     flex: 1,
 //     backgroundColor: '#f5f5f5',
 //     width: '100%',
 //     Radius: 12,
-//     margin:'auto'
+//     margin: 'auto'
 //   },
 //   section: {
 //     marginBottom: 0,
@@ -161,7 +176,7 @@
 //     paddingVertical: 16,
 //     paddingHorizontal: 16,
 //     fontSize: 20,
-//     marginBottom:-10,
+//     marginBottom: -10,
 //   },
 //   faqQuestion: {
 //     flex: 1,
@@ -172,14 +187,14 @@
 //   },
 //   expandIcon: {
 //     fontSize: 25,
-//     fontWeight: 300,
+//     fontWeight: '300',
 //     color: '#000000',
 //     marginLeft: 12,
-//     marginTop:-10,
+//     marginTop: -10,
 //   },
 //   faqAnswer: {
-//     paddingHorizontal:16,
-//     paddingBottom:16,
+//     paddingHorizontal: 16,
+//     paddingBottom: 16,
 //     backgroundColor: '#EDF4D9',
 //     borderTopWidth: 1,
 //     borderTopColor: '#e0e0e0',
@@ -188,8 +203,8 @@
 //     fontSize: 12,
 //     color: '#666',
 //     lineHeight: 20,
-//     textAlign:'left',
-//     fontWeight: 400,
+//     textAlign: 'left',
+//     fontWeight: '400',
 //   },
 //   supportOption: {
 //     flexDirection: 'row',
@@ -208,12 +223,11 @@
 //   whatsappIcon: {
 //     fontSize: 20,
 //     marginRight: 12,
-//     Color:'#648F00',
+//     Color: '#648F00',
 //   },
 //   termsIcon: {
 //     fontSize: 20,
 //     marginRight: 12,
-    
 //   },
 //   supportText: {
 //     fontSize: 16,
@@ -227,8 +241,120 @@
 //   },
 // });
 
-// export default Support;
+// // ==========================================
+// // TABLET STYLES (Separate - New)
+// // ==========================================
+// const tabletStyles = StyleSheet.create({
+//   container: {
+//     flex: 1,
+//     backgroundColor: '#f5f5f5',
+//     width: '100%',
+//     maxWidth: 1000,
+//     alignSelf: 'center',
+//   },
+//   section: {
+//     marginBottom: 0,
+//     marginTop: 30,
+//   },
+//   sectionTitle: {
+//     fontSize: 24,
+//     fontWeight: '700',
+//     color: '#000000',
+//     marginBottom: 24,
+//     paddingHorizontal: 40,
+//   },
+//   faqContainer: {
+//     paddingHorizontal: 40,
+//     gap: 16,
+//   },
+//   faqItem: {
+//     backgroundColor: '#fff',
+//     borderRadius: 16,
+//     overflow: 'hidden',
+//     shadowColor: '#000',
+//     shadowOffset: { width: 0, height: 2 },
+//     shadowOpacity: 0.12,
+//     shadowRadius: 4,
+//     elevation: 2,
+//     marginBottom: 16,
+//   },
+//   faqHeader: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     paddingVertical: 24,
+//     paddingHorizontal: 24,
+//     fontSize: 24,
+//     marginBottom: -10,
+//   },
+//   faqQuestion: {
+//     flex: 1,
+//     fontSize: 20,
+//     fontWeight: '600',
+//     color: '#000000',
+//     lineHeight: 30,
+//   },
+//   expandIcon: {
+//     fontSize: 36,
+//     fontWeight: '300',
+//     color: '#000000',
+//     marginLeft: 20,
+//     marginTop: -10,
+//   },
+//   faqAnswer: {
+//     paddingHorizontal: 24,
+//     paddingBottom: 24,
+//     backgroundColor: '#EDF4D9',
+//     borderTopWidth: 1,
+//     borderTopColor: '#e0e0e0',
+//   },
+//   answerText: {
+//     fontSize: 18,
+//     color: '#666',
+//     lineHeight: 28,
+//     textAlign: 'left',
+//     fontWeight: '400',
+//   },
+//   supportOption: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     backgroundColor: '#fff',
+//     paddingVertical: 20,
+//     paddingHorizontal: 30,
+//     marginHorizontal: 40,
+//     borderRadius: 12,
+//     shadowColor: '#000',
+//     shadowOffset: { width: 0, height: 2 },
+//     shadowOpacity: 0.08,
+//     shadowRadius: 4,
+//     elevation: 2,
+//   },
+//   supportContent: {
+//     flex: 1,
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//   },
+//   whatsappIcon: {
+//     fontSize: 28,
+//     marginRight: 18,
+//     Color: '#648F00',
+//   },
+//   termsIcon: {
+//     fontSize: 28,
+//     marginRight: 18,
+//   },
+//   supportText: {
+//     fontSize: 22,
+//     fontWeight: '600',
+//     color: '#000000',
+//   },
+//   arrow: {
+//     fontSize: 28,
+//     color: '#ccc',
+//     fontWeight: 'bold',
+//   },
+// });
 
+// export default Support;
 import React, { useState, useEffect } from 'react';
 import { 
   View, 
@@ -238,6 +364,7 @@ import {
   ScrollView,
   Dimensions
 } from 'react-native';
+import { font } from '../../Assets/fonts';  // ✅ Added font import
 import Hwhatsapp from '../../Assets/Images/hwhatsapp.svg';
 import Termscondition from '../../Assets/Images/termscondition.svg';
 
@@ -369,7 +496,7 @@ You can also save a new payment option directly while checking out – just tick
 };
 
 // ==========================================
-// MOBILE STYLES (Original - Unchanged)
+// MOBILE STYLES
 // ==========================================
 const styles = StyleSheet.create({
   container: {
@@ -385,7 +512,8 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontFamily: font.semibold,  // ✅ Added
+    fontWeight: '600',
     color: '#000000',
     marginBottom: 16,
     paddingHorizontal: 20,
@@ -410,12 +538,14 @@ const styles = StyleSheet.create({
   faqQuestion: {
     flex: 1,
     fontSize: 14,
+    fontFamily: font.medium,  // ✅ Added
     fontWeight: '500',
     color: '#000000',
     lineHeight: 22,
   },
   expandIcon: {
     fontSize: 25,
+    fontFamily: font.light,  // ✅ Added
     fontWeight: '300',
     color: '#000000',
     marginLeft: 12,
@@ -430,7 +560,8 @@ const styles = StyleSheet.create({
   },
   answerText: {
     fontSize: 12,
-    color: '#666',
+    fontFamily: font.regular,  // ✅ Added
+    color: '#454545',
     lineHeight: 20,
     textAlign: 'left',
     fontWeight: '400',
@@ -460,18 +591,20 @@ const styles = StyleSheet.create({
   },
   supportText: {
     fontSize: 16,
+    fontFamily: font.medium,  // ✅ Added
     fontWeight: '500',
     color: '#000000',
   },
   arrow: {
     fontSize: 20,
+    fontFamily: font.bold,  // ✅ Added
     color: '#ccc',
     fontWeight: 'bold',
   },
 });
 
 // ==========================================
-// TABLET STYLES (Separate - New)
+// TABLET STYLES
 // ==========================================
 const tabletStyles = StyleSheet.create({
   container: {
@@ -487,6 +620,7 @@ const tabletStyles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 24,
+    fontFamily: font.bold,  // ✅ Added
     fontWeight: '700',
     color: '#000000',
     marginBottom: 24,
@@ -518,12 +652,14 @@ const tabletStyles = StyleSheet.create({
   faqQuestion: {
     flex: 1,
     fontSize: 20,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     color: '#000000',
     lineHeight: 30,
   },
   expandIcon: {
     fontSize: 36,
+    fontFamily: font.light,  // ✅ Added
     fontWeight: '300',
     color: '#000000',
     marginLeft: 20,
@@ -538,6 +674,7 @@ const tabletStyles = StyleSheet.create({
   },
   answerText: {
     fontSize: 18,
+    fontFamily: font.regular,  // ✅ Added
     color: '#666',
     lineHeight: 28,
     textAlign: 'left',
@@ -573,11 +710,13 @@ const tabletStyles = StyleSheet.create({
   },
   supportText: {
     fontSize: 22,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     color: '#000000',
   },
   arrow: {
     fontSize: 28,
+    fontFamily: font.bold,  // ✅ Added
     color: '#ccc',
     fontWeight: 'bold',
   },

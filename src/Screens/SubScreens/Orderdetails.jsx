@@ -1,14 +1,32 @@
 
 
-
-// import { View, Text, StyleSheet, TouchableOpacity, Image, ScrollView } from 'react-native';
-// import React from 'react';
+// import React, { useState, useEffect } from 'react';
+// import { 
+//   View, 
+//   Text, 
+//   StyleSheet, 
+//   TouchableOpacity, 
+//   Image, 
+//   ScrollView,
+//   Dimensions 
+// } from 'react-native';
 // import LinearGradient from 'react-native-linear-gradient';
 // import { useNavigation, useRoute } from '@react-navigation/native';
 
 // const Orderdetails = () => {
 //   const navigation = useNavigation();
 //   const route = useRoute();
+//   const [dimensions, setDimensions] = useState(Dimensions.get('window'));
+
+//   const { width: screenWidth } = dimensions;
+//   const isTablet = screenWidth >= 768;
+
+//   useEffect(() => {
+//     const subscription = Dimensions.addEventListener('change', ({ window }) => {
+//       setDimensions(window);
+//     });
+//     return () => subscription?.remove();
+//   }, []);
   
 //   // Get the order data passed from Recent screen
 //   const { orderData } = route.params || {};
@@ -37,73 +55,72 @@
 //   const order = orderData || defaultOrderData;
 
 //   const handleDownloadInvoice = () => {
-//     // Handle invoice download logic here
 //     console.log('Downloading invoice for:', order.orderNumber);
 //   };
 
 //   const handleOrderAgain = () => {
-//     // Handle order again logic here
 //     console.log('Ordering again:', order.orderNumber);
 //   };
 
+//   const currentStyles = isTablet ? tabletStyles : styles;
+
 //   const renderOrderItem = (item) => (
-//     <View key={item.id} style={styles.orderItem}>
-//       <View style={styles.itemImageContainer}>
+//     <View key={item.id} style={currentStyles.orderItem}>
+//       <View style={currentStyles.itemImageContainer}>
 //         <Image 
 //           source={item.image} 
-//           style={styles.itemImage}
+//           style={currentStyles.itemImage}
 //           resizeMode="cover"
 //         />
 //       </View>
-//       <View style={styles.itemDetails}>
-//         <Text style={styles.itemName}>{item.name}</Text>
-//         <Text style={styles.itemQuantity}>Quantity: {item.quantity}</Text>
+//       <View style={currentStyles.itemDetails}>
+//         <Text style={currentStyles.itemName}>{item.name}</Text>
+//         <Text style={currentStyles.itemQuantity}>Quantity: {item.quantity}</Text>
 //       </View>
-//       <Text style={styles.itemPrice}>{item.price}</Text>
+//       <Text style={currentStyles.itemPrice}>{item.price}</Text>
 //     </View>
 //   );
 
 //   return (
-//     <ScrollView style={styles.container}>
+//     <ScrollView style={currentStyles.container}>
 //       {/* Header */}
-//       <View style={styles.header}>
-//         <Text style={styles.orderId}>Order ID: {order.orderNumber}</Text>
+//       <View style={currentStyles.header}>
+//         <Text style={currentStyles.orderId}>Order ID: {order.orderNumber}</Text>
 //         <Text></Text>
-//         <View style={[styles.statusBadge, { backgroundColor: order.statusColor }]}>
-//           <Text style={styles.statusText}>{order.statusLabel}</Text>
+//         <View style={[currentStyles.statusBadge, { backgroundColor: order.statusColor }]}>
+//           <Text style={currentStyles.statusText}>{order.statusLabel}</Text>
 //         </View>
 //       </View>
 
 //       {/* Order Items */}
-//       <View style={styles.itemsContainer}>
+//       <View style={currentStyles.itemsContainer}>
 //         {order.orderItems.map(renderOrderItem)}
 //       </View>
 
 //       {/* Total Section */}
-//       <View style={styles.totalContainer}>
-//         <Text style={styles.totalLabel}>Total:</Text>
-//         <Text style={styles.totalAmount}>{order.total}</Text>
+//       <View style={currentStyles.totalContainer}>
+//         <Text style={currentStyles.totalLabel}>Total:</Text>
+//         <Text style={currentStyles.totalAmount}>{order.total}</Text>
 //       </View>
 
 //       {/* Order Info */}
-//       <View style={styles.orderInfo}>
-//         <Text style={styles.infoText}>
-//           <Text style={styles.labelText}>Order Date: </Text>
+//       <View style={currentStyles.orderInfo}>
+//         <Text style={currentStyles.infoText}>
+//           <Text style={currentStyles.labelText}>Order Date: </Text>
 //           {order.orderDateTime}
 //         </Text>
-//         <Text style={styles.infoText}>
-//           <Text style={styles.labelText}>Payment Method: </Text>
+//         <Text style={currentStyles.infoText}>
+//           <Text style={currentStyles.labelText}>Payment Method: </Text>
 //           {order.paymentMethod}
 //         </Text>
-//         <Text style={styles.infoText}>
-//           <Text style={styles.labelText}>Payment Status: </Text>
+//         <Text style={currentStyles.infoText}>
+//           <Text style={currentStyles.labelText}>Payment Status: </Text>
 //           {order.paymentStatus}
 //         </Text>
 //       </View>
 
 //       {/* Action Buttons */}
-//       <View style={styles.buttonContainer}>
-//         {/* Only show Download Invoice button if order is not cancelled */}
+//       <View style={currentStyles.buttonContainer}>
 //         {order.status !== 'cancelled' && (
 //           <TouchableOpacity
 //             onPress={handleDownloadInvoice}
@@ -114,28 +131,29 @@
 //               colors={['#455625', '#97BC51']}
 //               start={{ x: 0, y: 0 }}
 //               end={{ x: 1, y: 0 }}
-//               style={styles.downloadButton}
+//               style={currentStyles.downloadButton}
 //             >
-//               <Text style={styles.downloadButtonText}>Download Invoice</Text>
+//               <Text style={currentStyles.downloadButtonText}>Download Invoice</Text>
 //             </LinearGradient>
 //           </TouchableOpacity>
 //         )}
         
-//         {/* Show different text based on order status */}
 //         <TouchableOpacity 
-//           style={styles.orderAgainButton}
+//           style={currentStyles.orderAgainButton}
 //           onPress={handleOrderAgain}
 //         >
-//           <Text style={styles.orderAgainButtonText}>
+//           <Text style={currentStyles.orderAgainButtonText}>
 //             {order.status === 'cancelled' ? 'Order Again' : 'Order Again'}
 //           </Text>
 //         </TouchableOpacity>
-
 //       </View>
 //     </ScrollView>
 //   );
 // };
 
+// // ==========================================
+// // MOBILE STYLES (Original - Unchanged)
+// // ==========================================
 // const styles = StyleSheet.create({
 //   container: {
 //     flex: 1,
@@ -165,7 +183,7 @@
 //     fontWeight: '500',
 //   },
 //   itemsContainer: {
-//     marginBottom: 3 ,
+//     marginBottom: 3,
 //   },
 //   orderItem: {
 //     backgroundColor: "#FFFFFF",
@@ -246,7 +264,6 @@
 //   },
 //   buttonContainer: {
 //     gap: 10,
-  
 //   },
 //   downloadButton: {
 //     paddingVertical: 8,
@@ -261,7 +278,7 @@
 //   },
 //   orderAgainButton: {
 //     backgroundColor: '#fff',
-//     paddingVertical:8,
+//     paddingVertical: 8,
 //     borderRadius: 12,
 //     alignItems: 'center',
 //     borderWidth: 2,
@@ -272,17 +289,157 @@
 //     fontSize: 16,
 //     fontWeight: '500',
 //   },
-//   cancelButton: {
-//     backgroundColor: '#fff',
+// });
+
+// // ==========================================
+// // TABLET STYLES (Separate - New)
+// // ==========================================
+// const tabletStyles = StyleSheet.create({
+//   container: {
+//     flex: 1,
+//     backgroundColor: '#f5f5f5',
+//     padding: 40,
+//   },
+//   header: {
+//     flexDirection: 'row',
+//     justifyContent: 'space-between',
+//     alignItems: 'center',
+//     marginBottom: 30,
 //     paddingVertical: 12,
+//   },
+//   orderId: {
+//     fontSize: 24,
+//     fontWeight: '700',
+//     color: 'black',
+//   },
+//   statusBadge: {
+//     paddingHorizontal: 18,
+//     paddingVertical: 6,
+//     borderRadius: 14,
+//   },
+//   statusText: {
+//     color: '#fff',
+//     fontSize: 16,
+//     fontWeight: '600',
+//   },
+//   itemsContainer: {
+//     marginBottom: 20,
+//   },
+//   orderItem: {
+//     backgroundColor: "#FFFFFF",
+//     marginBottom: 16,
+//     borderRadius: 12,
+//     padding: 20,
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     shadowColor: '#000',
+//     shadowOffset: { width: 0, height: 2 },
+//     shadowOpacity: 0.12,
+//     shadowRadius: 4,
+//     elevation: 3,
+//   },
+//   itemImageContainer: {
+//     width: 80,
+//     height: 80,
+//     marginRight: 20,
+//     borderRadius: 8,
+//     overflow: 'hidden',
+//   },
+//   itemImage: {
+//     width: '100%',
+//     height: '100%',
+//   },
+//   itemDetails: {
+//     flex: 1,
+//     paddingRight: 12,
+//   },
+//   itemName: {
+//     fontSize: 20,
+//     fontWeight: '600',
+//     color: '#333',
+//     marginBottom: 6,
+//   },
+//   itemQuantity: {
+//     fontSize: 16,
+//     color: '#666',
+//   },
+//   itemPrice: {
+//     fontSize: 24,
+//     fontWeight: '700',
+//     color: 'black',
+//   },
+//   totalContainer: {
+//     flexDirection: 'row',
+//     justifyContent: 'space-between',
+//     alignItems: 'center',
+//     padding: 24,
+//   },
+//   totalLabel: {
+//     fontSize: 26,
+//     fontWeight: '700',
+//     color: 'black',
+//   },
+//   totalAmount: {
+//     fontSize: 28,
+//     fontWeight: '900',
+//     color: 'black',
+//   },
+//   orderInfo: {
+//     padding: 24,
+//     backgroundColor: '#fff',
+//     borderRadius: 12,
+//     marginBottom: 30,
+//     shadowColor: '#000',
+//     shadowOffset: { width: 0, height: 2 },
+//     shadowOpacity: 0.12,
+//     shadowRadius: 4,
+//     elevation: 3,
+//   },
+//   infoText: {
+//     fontSize: 18,
+//     color: '#666',
+//     marginBottom: 12,
+//     lineHeight: 26,
+//   },
+//   labelText: {
+//     fontWeight: 'bold',
+//     color: '#000',
+//   },
+//   buttonContainer: {
+//     gap: 16,
+//     maxWidth: 800,
+//     alignSelf: 'center',
+//     width: '100%',
+//   },
+//   downloadButton: {
+//     paddingVertical: 16,
+//     borderRadius: 12,
+//     alignItems: 'center',
+//     marginBottom: 2,
+//   },
+//   downloadButtonText: {
+//     color: '#fff',
+//     fontSize: 20,
+//     fontWeight: '600',
+//   },
+//   orderAgainButton: {
+//     backgroundColor: '#fff',
+//     paddingVertical: 16,
 //     borderRadius: 12,
 //     alignItems: 'center',
 //     borderWidth: 2,
-//     borderColor: '#FF3737',
+//     borderColor: '#455625',
+//   },
+//   orderAgainButtonText: {
+//     color: '#455625',
+//     fontSize: 20,
+//     fontWeight: '600',
 //   },
 // });
 
 // export default Orderdetails;
+
+
 
 import React, { useState, useEffect } from 'react';
 import { 
@@ -296,6 +453,7 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { font } from '../../Assets/fonts';  // ✅ Added font import
 
 const Orderdetails = () => {
   const navigation = useNavigation();
@@ -369,7 +527,11 @@ const Orderdetails = () => {
     <ScrollView style={currentStyles.container}>
       {/* Header */}
       <View style={currentStyles.header}>
-        <Text style={currentStyles.orderId}>Order ID: {order.orderNumber}</Text>
+
+        <Text style={currentStyles.orderId}>
+  Order ID:{' '}
+  <Text style={currentStyles.orderNumber}>{order.orderNumber}</Text>
+</Text>
         <Text></Text>
         <View style={[currentStyles.statusBadge, { backgroundColor: order.statusColor }]}>
           <Text style={currentStyles.statusText}>{order.statusLabel}</Text>
@@ -436,7 +598,7 @@ const Orderdetails = () => {
 };
 
 // ==========================================
-// MOBILE STYLES (Original - Unchanged)
+// MOBILE STYLES
 // ==========================================
 const styles = StyleSheet.create({
   container: {
@@ -451,11 +613,26 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     paddingVertical: 8,
   },
+  // orderId: {
+  //   fontSize: 16,
+  //   fontFamily: font.semibold,  // ✅ Added
+  //   fontWeight: '600',
+  //   color: 'black',
+  // },
   orderId: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: 'black',
-  },
+  fontSize: 14,
+  fontFamily: font.regular,
+  fontWeight: '400',
+  color: 'black',
+},
+
+orderNumber: {
+  fontFamily: font.medium, 
+  fontSize:14,  // or font.semibold if you prefer
+  fontWeight: '500',       // make it stand out more
+  color: 'black',        // you can use any color (blue is just an example)
+},
+
   statusBadge: {
     paddingHorizontal: 12,
     paddingVertical: 2,
@@ -464,6 +641,7 @@ const styles = StyleSheet.create({
   statusText: {
     color: '#fff',
     fontSize: 12,
+    fontFamily: font.medium,  // ✅ Added
     fontWeight: '500',
   },
   itemsContainer: {
@@ -496,17 +674,21 @@ const styles = StyleSheet.create({
   },
   itemName: {
     fontSize: 14,
+    fontFamily: font.medium,  // ✅ Added
     fontWeight: '500',
-    color: '#333',
+    color: 'black',
     marginBottom: 4,
   },
   itemQuantity: {
     fontSize: 12,
+    fontWeight:400,
+    fontFamily: font.regular,  // ✅ Added
     color: '#666',
   },
   itemPrice: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: 18,
+    fontFamily: font.semibold,  // ✅ Added
+    fontWeight: '600',
     color: 'black',
   },
   totalContainer: {
@@ -517,12 +699,14 @@ const styles = StyleSheet.create({
   },
   totalLabel: {
     fontSize: 18,
-    fontWeight: '600',
+    fontFamily: font.medium,  // ✅ Added
+    fontWeight: '500',
     color: 'black',
   },
   totalAmount: {
-    fontSize: 18,
-    fontWeight: '900',
+    fontSize: 20,
+    fontFamily: font.semibold,  // ✅ Added
+    fontWeight: '600',
     color: 'black',
   },
   orderInfo: {
@@ -538,12 +722,15 @@ const styles = StyleSheet.create({
   },
   infoText: {
     fontSize: 13,
+    fontFamily: font.regular,  // ✅ Added
     color: '#666',
     marginBottom: 8,
     lineHeight: 18,
   },
   labelText: {
-    fontWeight: 'bold',
+    fontSize:14,
+    fontFamily: font.medium,  // ✅ Added
+    fontWeight: '500',
     color: '#000',
   },
   buttonContainer: {
@@ -558,7 +745,8 @@ const styles = StyleSheet.create({
   downloadButtonText: {
     color: '#fff',
     fontSize: 16,
-    fontWeight: '600',
+    fontFamily: font.medium,  // ✅ Added
+    fontWeight: '500',
   },
   orderAgainButton: {
     backgroundColor: '#fff',
@@ -571,12 +759,13 @@ const styles = StyleSheet.create({
   orderAgainButtonText: {
     color: '#455625',
     fontSize: 16,
+    fontFamily: font.medium,  // ✅ Added
     fontWeight: '500',
   },
 });
 
 // ==========================================
-// TABLET STYLES (Separate - New)
+// TABLET STYLES
 // ==========================================
 const tabletStyles = StyleSheet.create({
   container: {
@@ -593,6 +782,7 @@ const tabletStyles = StyleSheet.create({
   },
   orderId: {
     fontSize: 24,
+    fontFamily: font.bold,  // ✅ Added
     fontWeight: '700',
     color: 'black',
   },
@@ -604,6 +794,7 @@ const tabletStyles = StyleSheet.create({
   statusText: {
     color: '#fff',
     fontSize: 16,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
   },
   itemsContainer: {
@@ -639,16 +830,19 @@ const tabletStyles = StyleSheet.create({
   },
   itemName: {
     fontSize: 20,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     color: '#333',
     marginBottom: 6,
   },
   itemQuantity: {
     fontSize: 16,
+    fontFamily: font.regular,  // ✅ Added
     color: '#666',
   },
   itemPrice: {
     fontSize: 24,
+    fontFamily: font.bold,  // ✅ Added
     fontWeight: '700',
     color: 'black',
   },
@@ -660,11 +854,13 @@ const tabletStyles = StyleSheet.create({
   },
   totalLabel: {
     fontSize: 26,
+    fontFamily: font.bold,  // ✅ Added
     fontWeight: '700',
     color: 'black',
   },
   totalAmount: {
     fontSize: 28,
+    fontFamily: font.extrabold,  // ✅ Added
     fontWeight: '900',
     color: 'black',
   },
@@ -681,11 +877,13 @@ const tabletStyles = StyleSheet.create({
   },
   infoText: {
     fontSize: 18,
+    fontFamily: font.regular,  // ✅ Added
     color: '#666',
     marginBottom: 12,
     lineHeight: 26,
   },
   labelText: {
+    fontFamily: font.bold,  // ✅ Added
     fontWeight: 'bold',
     color: '#000',
   },
@@ -704,6 +902,7 @@ const tabletStyles = StyleSheet.create({
   downloadButtonText: {
     color: '#fff',
     fontSize: 20,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
   },
   orderAgainButton: {
@@ -717,6 +916,7 @@ const tabletStyles = StyleSheet.create({
   orderAgainButtonText: {
     color: '#455625',
     fontSize: 20,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
   },
 });

@@ -1,4 +1,6 @@
-// import React, { useState } from 'react';
+
+
+// import React, { useState, useEffect } from 'react';
 // import {
 //   View,
 //   Text,
@@ -7,6 +9,7 @@
 //   TouchableOpacity,
 //   StatusBar,
 //   Alert,
+//   Dimensions,
 // } from 'react-native';
 // import { SafeAreaView } from 'react-native-safe-area-context';
 // import Icon from 'react-native-vector-icons/Ionicons';
@@ -24,6 +27,18 @@
 //     new: false,
 //     confirm: false,
 //   });
+
+//   const [dimensions, setDimensions] = useState(Dimensions.get('window'));
+
+//   const { width: screenWidth } = dimensions;
+//   const isTablet = screenWidth >= 768;
+
+//   useEffect(() => {
+//     const subscription = Dimensions.addEventListener('change', ({ window }) => {
+//       setDimensions(window);
+//     });
+//     return () => subscription?.remove();
+//   }, []);
 
 //   const handleGoBack = () => {
 //     if (navigation && navigation.goBack) {
@@ -74,6 +89,8 @@
 //     ]);
 //   };
 
+//   const currentStyles = isTablet ? tabletStyles : styles;
+
 //   const PasswordInput = ({ 
 //     label, 
 //     value, 
@@ -82,11 +99,11 @@
 //     onTogglePassword, 
 //     placeholder 
 //   }) => (
-//     <View style={styles.inputGroup}>
-//       <Text style={styles.inputLabel}>{label}</Text>
-//       <View style={styles.passwordContainer}>
+//     <View style={currentStyles.inputGroup}>
+//       <Text style={currentStyles.inputLabel}>{label}</Text>
+//       <View style={currentStyles.passwordContainer}>
 //         <TextInput
-//           style={styles.passwordInput}
+//           style={currentStyles.passwordInput}
 //           value={value}
 //           onChangeText={onChangeText}
 //           placeholder={placeholder}
@@ -95,10 +112,10 @@
 //           autoCapitalize="none"
 //         />
 //         <TouchableOpacity 
-//           style={styles.eyeButton}
+//           style={currentStyles.eyeButton}
 //           onPress={onTogglePassword}
 //         >
-//           <Text style={styles.eyeIcon}>
+//           <Text style={currentStyles.eyeIcon}>
 //             {showPassword ? '👁️' : '🙈'}
 //           </Text>
 //         </TouchableOpacity>
@@ -107,20 +124,20 @@
 //   );
 
 //   return (
-//     <SafeAreaView style={styles.container}>
+//     <SafeAreaView style={currentStyles.container}>
 //       <StatusBar barStyle="dark-content" backgroundColor="#F5F5F5" />
       
 //       {/* Header */}
-//       {/* <View style={styles.header}>
-//         <TouchableOpacity style={styles.backButton} onPress={handleGoBack}>
-//           <Icon name="arrow-back" size={22} color="#333" />
+//       {/* <View style={currentStyles.header}>
+//         <TouchableOpacity style={currentStyles.backButton} onPress={handleGoBack}>
+//           <Icon name="arrow-back" size={isTablet ? 28 : 22} color="#333" />
 //         </TouchableOpacity>
-//         <Text style={styles.headerTitle}>Change Password</Text>
-//         <View style={styles.headerRight} />
+//         <Text style={currentStyles.headerTitle}>Change Password</Text>
+//         <View style={currentStyles.headerRight} />
 //       </View> */}
 
 //       {/* Content */}
-//       <View style={styles.content}>
+//       <View style={currentStyles.content}>
 //         {/* Old Password */}
 //         <PasswordInput
 //           label="Old Password"
@@ -155,15 +172,15 @@
 //         <TouchableOpacity 
 //           onPress={handleSaveChanges}
 //           activeOpacity={0.8}
-//           style={styles.buttonWrapper}
+//           style={currentStyles.buttonWrapper}
 //         >
 //           <LinearGradient
 //             colors={['#455625', '#97BC51']}
 //             start={{ x: 0, y: 0 }}
 //             end={{ x: 1, y: 0 }}
-//             style={styles.saveButton}
+//             style={currentStyles.saveButton}
 //           >
-//             <Text style={styles.saveButtonText}>Save Changes</Text>
+//             <Text style={currentStyles.saveButtonText}>Save Changes</Text>
 //           </LinearGradient>
 //         </TouchableOpacity>
 //       </View>
@@ -171,6 +188,9 @@
 //   );
 // };
 
+// // ==========================================
+// // MOBILE STYLES (Original - Unchanged)
+// // ==========================================
 // const styles = StyleSheet.create({
 //   container: {
 //     flex: 1,
@@ -270,8 +290,112 @@
 //   },
 // });
 
-// export default ChangePassword;
+// // ==========================================
+// // TABLET STYLES (Separate - New)
+// // ==========================================
+// const tabletStyles = StyleSheet.create({
+//   container: {
+//     flex: 1,
+//     backgroundColor: '#F5F5F5',
+//   },
+//   header: {
+//     backgroundColor: '#FFFFFF',
+//     paddingVertical: 24,
+//     paddingHorizontal: 40,
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     justifyContent: 'space-between',
+//     borderBottomWidth: 1,
+//     borderBottomColor: '#F0F0F0',
+//   },
+//   backButton: {
+//     width: 44,
+//     height: 44,
+//     justifyContent: 'center',
+//     alignItems: 'flex-start',
+//   },
+//   headerTitle: {
+//     fontSize: 26,
+//     fontWeight: '700',
+//     color: '#000000',
+//     flex: 1,
+//     textAlign: 'center',
+//     marginRight: 44,
+//   },
+//   headerRight: {
+//     width: 44,
+//   },
+//   content: {
+//     flex: 1,
+//     paddingHorizontal: 60,
+//     paddingTop: 48,
+//     maxWidth: 800,
+//     alignSelf: 'center',
+//     width: '100%',
+//   },
+//   inputGroup: {
+//     marginBottom: 36,
+//   },
+//   inputLabel: {
+//     fontSize: 18,
+//     fontWeight: '600',
+//     color: '#333333',
+//     marginBottom: 12,
+//     marginLeft: 6,
+//   },
+//   passwordContainer: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     position: 'relative',
+//   },
+//   passwordInput: {
+//     flex: 1,
+//     backgroundColor: '#E8E8E8',
+//     borderRadius: 16,
+//     paddingHorizontal: 24,
+//     paddingVertical: 18,
+//     fontSize: 20,
+//     color: '#333333',
+//     borderWidth: 1,
+//     borderColor: '#DDDDDD',
+//     height: 64,
+//     paddingRight: 70, // Space for eye icon
+//   },
+//   eyeButton: {
+//     position: 'absolute',
+//     right: 24,
+//     width: 40,
+//     height: 40,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//   },
+//   eyeIcon: {
+//     fontSize: 22,
+//   },
+//   buttonWrapper: {
+//     marginTop: 24,
+//     borderRadius: 16,
+//   },
+//   saveButton: {
+//     paddingVertical: 20,
+//     borderRadius: 16,
+//     alignItems: 'center',
+//     justifyContent: 'center',
+//     elevation: 3,
+//     shadowColor: '#000',
+//     shadowOffset: { width: 0, height: 3 },
+//     shadowOpacity: 0.15,
+//     shadowRadius: 6,
+//   },
+//   saveButtonText: {
+//     color: '#FFFFFF',
+//     fontSize: 22,
+//     fontWeight: '700',
+//     textAlign: 'center',
+//   },
+// });
 
+// export default ChangePassword;
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -286,6 +410,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 import LinearGradient from 'react-native-linear-gradient';
+import { font } from '../../Assets/fonts';  // ✅ Added font import
 
 const ChangePassword = ({ navigation }) => {
   const [formData, setFormData] = useState({
@@ -383,14 +508,20 @@ const ChangePassword = ({ navigation }) => {
           secureTextEntry={!showPassword}
           autoCapitalize="none"
         />
-        <TouchableOpacity 
-          style={currentStyles.eyeButton}
-          onPress={onTogglePassword}
-        >
-          <Text style={currentStyles.eyeIcon}>
-            {showPassword ? '👁️' : '🙈'}
-          </Text>
-        </TouchableOpacity>
+    
+
+
+<TouchableOpacity
+      style={styles.eyeButton}
+      onPress={onTogglePassword}
+    >
+      <Icon
+        name={showPassword ? 'eye' : 'eye-off'}
+        size={22}
+        color="#455625"
+        style={styles.eyeIcon}
+      />
+    </TouchableOpacity>
       </View>
     </View>
   );
@@ -461,7 +592,7 @@ const ChangePassword = ({ navigation }) => {
 };
 
 // ==========================================
-// MOBILE STYLES (Original - Unchanged)
+// MOBILE STYLES
 // ==========================================
 const styles = StyleSheet.create({
   container: {
@@ -486,6 +617,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     color: '#000000',
     flex: 1,
@@ -504,9 +636,10 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   inputLabel: {
-    fontSize: 14,
+    fontSize: 10,
+    fontFamily: font.medium,  // ✅ Added
     fontWeight: '500',
-    color: '#333333',
+    color: 'black',
     marginBottom: 8,
     marginLeft: 4,
   },
@@ -522,7 +655,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
-    color: '#333333',
+    fontFamily: font.regular,  // ✅ Added
+    color: 'black',
     borderWidth: 1,
     borderColor: '#DDDDDD',
     height: 50,
@@ -556,14 +690,15 @@ const styles = StyleSheet.create({
   },
   saveButtonText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 18,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     textAlign: 'center',
   },
 });
 
 // ==========================================
-// TABLET STYLES (Separate - New)
+// TABLET STYLES
 // ==========================================
 const tabletStyles = StyleSheet.create({
   container: {
@@ -588,6 +723,7 @@ const tabletStyles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 26,
+    fontFamily: font.bold,  // ✅ Added
     fontWeight: '700',
     color: '#000000',
     flex: 1,
@@ -610,6 +746,7 @@ const tabletStyles = StyleSheet.create({
   },
   inputLabel: {
     fontSize: 18,
+    fontFamily: font.semibold,  // ✅ Added
     fontWeight: '600',
     color: '#333333',
     marginBottom: 12,
@@ -627,6 +764,7 @@ const tabletStyles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 18,
     fontSize: 20,
+    fontFamily: font.regular,  // ✅ Added
     color: '#333333',
     borderWidth: 1,
     borderColor: '#DDDDDD',
@@ -662,6 +800,7 @@ const tabletStyles = StyleSheet.create({
   saveButtonText: {
     color: '#FFFFFF',
     fontSize: 22,
+    fontFamily: font.bold,  // ✅ Added
     fontWeight: '700',
     textAlign: 'center',
   },
